@@ -23,8 +23,35 @@ async function loadCollaborators() {
 
     // The public network contains only records published by an administrator.
     // Do not leave a hardcoded launch placeholder or an empty grid cell behind.
-    list.innerHTML = (data || []).map(createCard).join("");
-    list.hidden = !data?.length;
+    const items = data || [];
+    list.innerHTML = items.map(createCard).join("");
+    list.hidden = !items.length;
+
+    // Duplicate the same logo sequence once for a seamless, continuous marquee.
+    // Clones are hidden from assistive technology and cannot receive keyboard focus.
+    if (items.length > 1) {
+        const duplicate = document.createElement("div");
+        duplicate.className = "collaborator-marquee-copy";
+        duplicate.setAttribute("aria-hidden", "true");
+        duplicate.innerHTML = items.map(createCard).join("");
+        duplicate.querySelectorAll("a").forEach(function (link) {
+            link.setAttribute("tabindex", "-1");
+        });
+        list.appendChild(duplicate);
+    }
+
+    const marquee = list.closest("[data-collaborator-marquee]");
+    if (marquee) {
+        marquee.hidden = !items.length;
+        marquee.addEventListener("pointerdown", function () {
+            marquee.classList.add("is-interacting");
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(function (eventName) {
+            marquee.addEventListener(eventName, function () {
+                marquee.classList.remove("is-interacting");
+            });
+        });
+    }
 }
 
 function createCard(item) {
