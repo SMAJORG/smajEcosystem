@@ -14,13 +14,17 @@ async function loadCollaborators() {
         .order("display_order", { ascending: true })
         .order("name", { ascending: true });
 
-    if (error || !data?.length) {
-        if (error) console.error("Collaborators load failed:", error);
+    if (error) {
+        console.error("Collaborators load failed:", error);
+        list.replaceChildren();
         if (status) status.textContent = "";
         return;
     }
 
-    list.innerHTML = data.map(createCard).join("");
+    // The public network contains only records published by an administrator.
+    // Do not leave a hardcoded launch placeholder or an empty grid cell behind.
+    list.innerHTML = (data || []).map(createCard).join("");
+    list.hidden = !data?.length;
 }
 
 function createCard(item) {
