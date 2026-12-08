@@ -123,10 +123,29 @@ async function saveItem(event) {
             logoUrl = supabaseClient.storage.from(bucketName).getPublicUrl(path).data.publicUrl;
         }
         if (!logoUrl) throw new Error("Please upload a logo.");
-        const payload = { name: form.elements.name.value.trim(), website_url: form.elements.website_url.value.trim() || null, logo_url: logoUrl, logo_path: logoPath || null, display_order: Number(form.elements.display_order.value) || 0, is_published: form.elements.is_published.checked, created_by: state.user.id };
         const id = form.elements.id.value;
-        const result = id ? await supabaseClient.from(tableName).update(payload).eq("id", id) : await supabaseClient.from(tableName).insert(payload);
-        if (result.error) throw result.error;
+        const payload = {
+            name: form.elements.name.value.trim(),
+            website_url: form.elements.website_url.value.trim() || null,
+            logo_url: logoUrl,
+            logo_path: logoPath || null,
+            display_order: Number(form.elements.display_order.value) || 0,
+            is_published: form.elements.is_published.checked
+        };
+        if (!id) payload.created_by = state.user.id;
+        const result = id
+            ? await supabaseClient.from(tableName).update(payload).eq("id", id)
+            : await supabaseClient.from(tableName).insert(payload);
+        if (result.error) {
+            if (file && logoPath) await supabaseClient.storage.from(bucketName).remove([logoPath]);
+            throw result.error;
+        }
+
+        const previousItem = id ? state.items.find(function (item) { return item.id === id; }) : null;
+        if (file && previousItem?.logo_path && previousItem.logo_path !== logoPath) {
+            const cleanup = await supabaseClient.storage.from(bucketName).remove([previousItem.logo_path]);
+            if (cleanup.error) console.warn("Old collaborator logo could not be removed:", cleanup.error);
+        }
         closeForm();
         await loadItems();
     } catch (error) { setStatus(status, error.message || "Could not save collaborator.", "error"); }
