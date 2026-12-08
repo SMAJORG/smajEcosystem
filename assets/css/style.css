@@ -2635,3 +2635,82 @@ section {
 .collaborator-cta { align-items: center; display: flex; gap: 24px; justify-content: center; margin-top: 34px; }
 .collaborator-cta p { color: #566174; font-weight: 600; margin: 0; }
 @media (max-width: 700px) { .collaborator-logo-card { min-height: 135px; padding: 20px 12px; } .collaborator-cta { align-items: stretch; flex-direction: column; text-align: center; } }
+
+
+/* Homepage horizontal venture rail */
+#ventures .projects-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 26px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    padding: 8px 2px 18px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+#ventures .projects-grid::-webkit-scrollbar { display: none; }
+#ventures .projects-grid > .project-card {
+    flex: 0 0 clamp(260px, 32%, 360px);
+    min-width: 0;
+    scroll-snap-align: start;
+}
+@media (max-width: 700px) {
+    #ventures .projects-grid { gap: 16px; }
+    #ventures .projects-grid > .project-card { flex-basis: min(82vw, 340px); }
+}
+
+/* Collaboration logos: touch-scrollable, slow, seamless leftward marquee */
+.collaborator-marquee {
+    margin-top: 34px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+}
+.collaborator-marquee::-webkit-scrollbar { display: none; }
+.collaborator-marquee[hidden] { display: none; }
+.collaborator-grid {
+    animation: collaborator-marquee-left 48s linear infinite;
+    background: transparent;
+    border: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 18px;
+    margin-top: 0;
+    width: max-content;
+}
+.collaborator-marquee:hover .collaborator-grid,
+.collaborator-marquee:focus-within .collaborator-grid,
+.collaborator-marquee.is-interacting .collaborator-grid {
+    animation-play-state: paused;
+}
+.collaborator-logo-card {
+    background: #fff;
+    border: 1px solid #e3e6eb;
+    border-radius: 8px;
+    flex: 0 0 220px;
+    min-height: 160px;
+    width: 220px;
+}
+.collaborator-marquee-copy {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 18px;
+}
+@keyframes collaborator-marquee-left {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-50% - 9px)); }
+}
+@media (max-width: 700px) {
+    .collaborator-grid { gap: 12px; }
+    .collaborator-marquee-copy { gap: 12px; }
+    .collaborator-logo-card { flex-basis: 180px; min-height: 135px; width: 180px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .collaborator-grid { animation: none; }
+}
