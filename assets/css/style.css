@@ -2714,3 +2714,12 @@ section {
 @media (prefers-reduced-motion: reduce) {
     .collaborator-grid { animation: none; }
 }
+
+
+/* Saleh's portfolio link on his leadership profile */
+.team-profile-portfolio-link {
+    display: inline-flex;
+    margin-top: 28px;
+    position: relative;
+    z-index: 1;
+}
