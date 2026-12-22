@@ -1,17 +1,95 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Equity & Allocation | SMAJ Ecosystem</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/admin.css"><link rel="stylesheet" href="/assets/css/admin-equity.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css"><link rel="stylesheet" href="/assets/css/admin-shell.css?v=20261222-2">
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Equity & Allocation | SMAJ Ecosystem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/admin.css"><link rel="stylesheet" href="/assets/css/admin-equity.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css"><link rel="stylesheet" href="/assets/css/admin-shell.css?v=20261222-3">
 </head>
 <body class="admin-body" data-admin-page="equity">
-<header class="admin-topbar"><div class="admin-topbar-left"><a href="/admin.html" class="admin-brand"><img src="/assets/images/smaj-logo-512.png" alt="SMAJ Ecosystem official logo"><span>SMAJ Ecosystem <small>COMMAND CENTRE</small></span></a><nav class="admin-sidebar" aria-label="Admin sections">
-<a class="admin-sidebar-link" href="/admin.html"><i class="bx bx-list-check"></i>Applications</a><a class="admin-sidebar-link" href="/admin-news.html"><i class="bx bx-news"></i>Content</a><a class="admin-sidebar-link" href="/admin-team.html"><i class="bx bx-group"></i>Team</a><a class="admin-sidebar-link" href="/admin-collaborators.html"><i class="bx bx-buildings"></i>Collaborators</a><a class="admin-sidebar-link" href="/admin-agreements.html"><i class="bx bx-file"></i>Agreements</a><a class="admin-sidebar-link active" href="/admin-equity.html"><i class="bx bx-pie-chart-alt-2"></i>Equity & Allocation</a></nav></div><nav class="admin-actions"><a href="/" class="btn btn-outline">Website</a><button type="button" class="btn btn-primary" data-admin-logout>Logout</button></nav></header>
-<main class="admin-main equity-main"><section class="equity-print-brand"><img src="/assets/images/smaj-logo-512.png" alt="SMAJ Ecosystem official logo"><div><strong>SMAJ ECOSYSTEM</strong><span>CONNECT • EMPOWER • GROW</span><h2>OWNERSHIP &amp; ALLOCATION REPORT</h2></div><small>Generated: <span id="print-date"></span></small></section>
-<section class="admin-hero"><div><span class="application-kicker">Finance & Governance</span><h1>Equity & Allocation</h1><p>Build a clear allocation plan for each venture, review the percentages and print an official colour report.</p></div><div class="admin-hero-actions"><button class="btn btn-outline" type="button" id="equity-new"><i class="bx bx-plus"></i>New plan</button><button class="btn btn-primary" type="button" id="equity-print"><i class="bx bx-printer"></i>Print / Save PDF</button></div></section>
-<div class="equity-alert" role="note"><i class="bx bx-info-circle"></i><div><strong>Important distinction</strong><span>Equity means legal ownership in the named issuing company. The education fund below is a proposed allocation from distributable profit, not a shareholder. The example is a draft model, not a change to SMAJ ECOSYSTEM LTD's existing share register.</span></div></div>
-<section class="equity-toolbar admin-panel"><div class="equity-toolbar-fields"><label>Plan / venture name<input id="plan-name" value="New Venture Allocation Plan" required></label><label>Legal issuing entity<input id="legal-entity" placeholder="Registered company name, or Not yet registered"></label><label>Plan status<select id="plan-status"><option>Draft</option><option>Under Review</option><option>Approved</option><option>Archived</option></select></label><label>Effective date<input id="effective-date" type="date"></label></div><div class="equity-toolbar-actions"><label>Saved plans<select id="saved-plans"><option value="">Choose a saved plan…</option></select></label><button class="btn btn-outline" id="equity-load" type="button">Load</button><button class="btn btn-accent" id="equity-save" type="button"><i class="bx bx-save"></i>Save plan</button></div><p class="equity-status" id="equity-status" role="status" aria-live="polite">Example figures are prefilled for review. Save requires the equity allocation database migration.</p></section>
-<section class="equity-summary-grid"><article class="equity-stat"><span>Equity allocated</span><strong id="equity-total">90%</strong><small>90% assigned · 10% unallocated</small></article><article class="equity-stat"><span>Profit reserve</span><strong id="profit-reserve">10%</strong><small>Education / scholarship fund</small></article><article class="equity-stat"><span>Allocation status</span><strong id="equity-validation">Draft</strong><small id="equity-validation-note">Review before approval</small></article></section>
-<section class="equity-content-grid"><article class="admin-panel"><div class="equity-panel-heading"><div><h2>Ownership breakdown</h2><p>Shares in the selected legal issuing entity</p></div><span class="equity-tag">Equity</span></div><div class="equity-chart-wrap"><div class="equity-donut" id="equity-donut"><div><strong id="donut-value">90%</strong><span>assigned</span></div></div><div class="equity-legend" id="equity-legend"></div></div><div class="equity-table-wrap"><table class="equity-table"><thead><tr><th>Shareholder / pool</th><th>Type</th><th>Allocation</th></tr></thead><tbody id="equity-rows"></tbody></table></div><div class="equity-footnote">Unallocated equity remains unissued / unallocated until formally approved. It is not automatically owned by any party.</div></article>
-<article class="admin-panel"><div class="equity-panel-heading"><div><h2>Education fund</h2><p>Separate proposed profit allocation</p></div><span class="equity-tag teal">Profit allocation</span></div><div class="fund-card"><div class="fund-ring" id="fund-ring"><strong id="fund-percent">10%</strong><span>of distributable profit</span></div><div><h3>Education / scholarship reserve</h3><p>This is a proposed reserve from distributable profits after the company has calculated lawful distributable profit and approved the allocation.</p></div></div><label class="equity-field">Education fund percentage<input id="education-percent" type="number" min="0" max="100" step="0.01" value="10"></label><label class="equity-field">Fund purpose / rules<textarea id="education-notes" rows="4">Education and scholarship support, subject to an approved annual budget, eligibility rules and board/shareholder approvals.</textarea></label><div class="equity-footnote">Do not describe this fund as share capital or a shareholder. Its basis and payment rules must be documented separately.</div></article></section>
-<section class="admin-panel"><div class="equity-panel-heading"><div><h2>Share allocation editor</h2><p>Change holders and percentages. Total assigned equity cannot exceed 100%.</p></div><button type="button" class="btn btn-outline" id="add-holder"><i class="bx bx-plus"></i>Add holder</button></div><div class="equity-editor" id="equity-editor"></div><div class="equity-editor-footer"><span id="equity-editor-total">Assigned: 90% / 100%</span><span id="equity-editor-warning">10% remains unallocated.</span></div><label class="equity-field">Governance / approval notes<textarea id="governance-notes" rows="3" placeholder="Board resolution reference, shareholder approvals, vesting conditions, share class and any restrictions."></textarea></label></section>
-<section class="admin-panel equity-history"><div class="equity-panel-heading"><div><h2>Approval & record checklist</h2><p>Before treating the plan as legally effective</p></div><span class="equity-tag">Governance</span></div><ul><li>Identify the exact legal entity issuing the shares.</li><li>Confirm share class, number of shares, nominal value and consideration.</li><li>Obtain required board and shareholder approvals.</li><li>Execute shareholder / subscription agreements and update the statutory register.</li><li>Complete applicable company registry and beneficial ownership filings.</li><li>Document the education fund separately in the profit distribution policy or approved budget.</li></ul><p class="equity-footnote">This tool prepares and records a management draft. It does not issue shares, amend the CAC register, or replace legal and accounting review.</p></section>
-</main><script src="/assets/js/env.js"></script><script type="module" src="/assets/js/admin-equity.js"></script><script src="/assets/js/admin-shell.js?v=20261222-2" defer></script>
+<header class="admin-topbar"><div class="admin-topbar-left">
+<a href="/admin.html" class="admin-brand"><img src="/assets/images/smaj-logo-512.png" alt="SMAJ Ecosystem official logo"><span>SMAJ Ecosystem<small>COMMAND CENTRE</small></span></a>
+<nav class="admin-sidebar" aria-label="Admin sections">
+<a class="admin-sidebar-link" href="/admin.html"><i class="bx bx-grid-alt"></i>Overview</a>
+<a class="admin-sidebar-link" href="/admin-collaborators.html"><i class="bx bx-buildings"></i>Companies</a>
+<a class="admin-sidebar-link" href="/admin-team.html"><i class="bx bx-group"></i>People</a>
+<a class="admin-sidebar-link" href="/ventures/"><i class="bx bx-briefcase-alt-2"></i>Projects</a>
+<a class="admin-sidebar-link active" href="/admin-equity.html" aria-current="page"><i class="bx bx-wallet"></i>Finance</a>
+<div class="admin-sidebar-divider" aria-hidden="true"></div>
+<a class="admin-sidebar-link" href="/admin-news.html"><i class="bx bx-news"></i>Content</a>
+<a class="admin-sidebar-link" href="/admin-agreements.html"><i class="bx bx-file"></i>Agreements</a>
+</nav></div><nav class="admin-actions"><a href="/" class="btn btn-outline">Website</a><button type="button" class="btn btn-primary" data-admin-logout>Logout</button></nav></header>
+<main class="admin-main equity-main">
+<section class="admin-hero"><div><span class="application-kicker">Finance &amp; Governance</span><h1>Equity &amp; Allocation</h1><p>Understand, prepare, review and save ownership plans for SMAJ ventures.</p></div><div class="admin-hero-actions"><button class="btn btn-outline" type="button" id="equity-new"><i class="bx bx-plus"></i>New plan</button><button class="btn btn-primary" type="button" id="equity-print"><i class="bx bx-printer"></i>Print allocation report</button></div></section>
+
+<section class="admin-panel equity-guide">
+<div class="equity-panel-heading"><div><span class="application-kicker">START HERE</span><h2>Understand the allocation from top to bottom</h2><p>Read this before entering percentages.</p></div></div>
+<div class="equity-guide-grid">
+<article><b>1. Company ownership</b><p>Equity is legal ownership in the specific company named as the issuing entity. The percentages must be supported by company approvals, share records and agreements.</p></article>
+<article><b>2. Team allocation</b><p>A team pool is reserved equity only when the company formally approves and issues or grants it under documented terms. A pool is not automatically owned by every employee.</p></article>
+<article><b>3. CEO / founder allocation</b><p>Enter a person as a shareholder only when that person is intended to hold shares in the issuing company. A job title alone does not create ownership.</p></article>
+<article><b>4. Unallocated equity</b><p>The balance left out of 100% remains unallocated or unissued. It does not automatically belong to SMAJ, the CEO or another person.</p></article>
+<article><b>5. Education / scholarship fund</b><p>This is kept separate from share ownership. It is a proposed use of distributable profit, not a shareholder and not part of the equity percentage.</p></article>
+<article><b>6. Saving and legal effect</b><p>Saving stores a management plan in the admin database. It does not issue shares, change a statutory register or replace signed agreements and required filings.</p></article>
+</div>
+<div class="equity-alert"><i class="bx bx-info-circle"></i><div><strong>Important: keep the two calculations separate</strong><span>Shareholder equity must total no more than 100%. The education fund is a separate percentage of distributable profit and must not be added to the equity total.</span></div></div>
+</section>
+
+<section class="admin-panel equity-step">
+<div class="equity-step-heading"><span>STEP 01</span><div><h2>Plan and company details</h2><p>Identify which venture and legal entity this allocation belongs to.</p></div></div>
+<div class="equity-toolbar-fields">
+<label>Plan / venture name<input id="plan-name" value="New Venture Allocation Plan" required></label>
+<label>Legal issuing entity<input id="legal-entity" placeholder="Registered legal company name"></label>
+<label>Plan status<select id="plan-status"><option>Draft</option><option>Under Review</option><option>Approved</option><option>Archived</option></select></label>
+<label>Effective date<input id="effective-date" type="date"></label>
+</div>
+</section>
+
+<section class="admin-panel equity-step">
+<div class="equity-step-heading"><span>STEP 02</span><div><h2>Enter the ownership allocation</h2><p>Add every shareholder or approved equity pool. The total must not exceed 100%.</p></div><button type="button" class="btn btn-outline" id="add-holder"><i class="bx bx-plus"></i>Add allocation</button></div>
+<div class="equity-editor" id="equity-editor"></div>
+<div class="equity-editor-footer"><strong id="equity-editor-total">Assigned: 90% / 100%</strong><span id="equity-editor-warning">10% remains unallocated.</span></div>
+<div class="equity-inline-note">Example starting point: SMAJ Ecosystem 60%, team pool 20%, CEO personal allocation 10%, with 10% unallocated. Change these figures to match the actual approved structure.</div>
+</section>
+
+<section class="admin-panel equity-step">
+<div class="equity-step-heading"><span>STEP 03</span><div><h2>Live ownership graph and breakdown</h2><p>The chart and table recalculate while you edit names and percentages.</p></div><span class="equity-tag">Live preview</span></div>
+<div class="equity-summary-grid">
+<article class="equity-stat"><span>Equity allocated</span><strong id="equity-total">90.00%</strong><small id="equity-allocated-note">90% assigned</small></article>
+<article class="equity-stat"><span>Unallocated</span><strong id="equity-unallocated">10.00%</strong><small>Not assigned / not issued</small></article>
+<article class="equity-stat"><span>Allocation check</span><strong id="equity-validation">Draft</strong><small id="equity-validation-note">Review before approval</small></article>
+</div>
+<div class="equity-content-grid">
+<article class="equity-chart-panel"><div class="equity-panel-heading"><div><h3>Ownership distribution</h3><p>Share of the issuing company</p></div></div>
+<div class="equity-chart-wrap"><div class="equity-donut" id="equity-donut"><div><strong id="donut-value">90%</strong><span>allocated</span></div></div><div class="equity-legend" id="equity-legend"></div></div>
+<div class="equity-table-wrap"><table class="equity-table"><thead><tr><th>Shareholder / pool</th><th>Allocation type</th><th>Percentage</th></tr></thead><tbody id="equity-rows"></tbody></table></div>
+</article>
+<article class="equity-chart-panel"><div class="equity-panel-heading"><div><h3>Profit allocation reserve</h3><p>Separate from shareholder equity</p></div><span class="equity-tag teal">Profit only</span></div>
+<div class="fund-card"><div class="fund-ring" id="fund-ring"><strong id="fund-percent">10%</strong><span>of distributable profit</span></div><div><h4>Education / scholarship fund</h4><p>This percentage applies only after lawful distributable profit is calculated and the allocation is properly approved.</p></div></div>
+<label class="equity-field">Education fund percentage<input id="education-percent" type="number" min="0" max="100" step="0.01" value="10"></label>
+<label class="equity-field">Fund purpose and rules<textarea id="education-notes" rows="4">Education and scholarship support, subject to an approved annual budget, eligibility rules and board/shareholder approvals.</textarea></label>
+</article>
+</div>
+</section>
+
+<section class="admin-panel equity-step">
+<div class="equity-step-heading"><span>STEP 04</span><div><h2>Governance and approval notes</h2><p>Record the conditions and decisions that support this plan.</p></div></div>
+<label class="equity-field">Governance / approval notes<textarea id="governance-notes" rows="4" placeholder="Board resolution reference, shareholder approvals, vesting conditions, share class, restrictions and decision dates."></textarea></label>
+<div class="equity-checklist"><h3>Before treating this plan as legally effective</h3><ul>
+<li>Confirm the legal company that is issuing the shares.</li><li>Confirm share class, number of shares, nominal value and consideration.</li>
+<li>Obtain the required board and shareholder approvals.</li><li>Sign shareholder / subscription agreements and update the statutory share register.</li>
+<li>Complete applicable company registry and beneficial ownership filings.</li><li>Document the education fund separately in the profit distribution policy or approved budget.</li>
+</ul><p>This tool stores a management plan. It does not issue shares, amend a company registry or replace legal and accounting review.</p></div>
+</section>
+
+<section class="admin-panel equity-save-panel equity-step">
+<div class="equity-step-heading"><span>FINAL STEP</span><div><h2>Review and save your plan</h2><p>Save only after completing the details, allocation, graph review and governance notes above.</p></div></div>
+<div class="equity-save-row"><div><label for="saved-plans">Previously saved plans</label><select id="saved-plans"><option value="">Choose a saved plan…</option></select></div><button class="btn btn-outline" id="equity-load" type="button">Load selected plan</button><button class="btn btn-primary" id="equity-save" type="button"><i class="bx bx-save"></i>Save allocation plan</button></div>
+<p class="equity-status" id="equity-status" role="status" aria-live="polite">Complete the sections above, then save here. Draft example figures are not legal ownership records.</p>
+</section>
+</main>
+<section id="equity-print-report" aria-hidden="true"></section>
+<script src="/assets/js/env.js"></script><script type="module" src="/assets/js/admin-equity.js"></script><script src="/assets/js/admin-shell.js?v=20261222-3" defer></script>
 </body></html>
