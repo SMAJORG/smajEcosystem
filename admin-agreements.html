@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/admin.css"><link rel="stylesheet" href="/assets/css/admin-agreements.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" defer></script>
+<script src="/assets/js/vendor/jspdf.umd.min.js?v=2.5.2-smaj1" defer></script>
 <link rel="stylesheet" href="/assets/css/admin-shell.css?v=20261222-9">
 </head>
 <body class="admin-body" data-admin-page="agreements">
@@ -33,21 +33,22 @@
 <form id="agreement-form" novalidate>
 <section class="agreement-panel"><div class="agreement-panel-heading"><span>01</span><div><h2>Agreement information</h2><p>Document identity and venture details</p></div></div>
 <div class="agreement-grid">
-<label>Agreement ID<input name="agreementId" value="SMAJ-AGR-2026-001" required></label>
+<label>Prepared for<select name="documentScope" id="agreement-scope"><option value="internal">SMAJ Ecosystem / our own application</option><option value="partner">External partner</option></select></label>
+<label>Agreement ID<input name="agreementId" value="" readonly placeholder="Generated automatically"></label>
 <label>Agreement type<select name="agreementType"><option>Project / Venture Share Agreement</option><option>Shareholders’ Agreement</option><option>Founder / Co-Founder Agreement</option><option>CEO / Executive Agreement</option><option>Strategic Partnership Agreement</option><option>Intellectual Property Agreement</option><option>Revenue / Profit Sharing Agreement</option><option>Other</option></select></label>
-<label>Parent legal entity<input name="parentEntity" value="SMAJ ECOSYSTEM LTD" required></label>
-<label>Venture / project name<input name="venture" placeholder="Enter venture or project name" required></label>
+<label>Parent legal entity<input name="parentEntity" value="SMAJ ECOSYSTEM LTD" readonly required></label>
+<label>Application / project name<input name="venture" placeholder="Type the application or project name" required></label>
 <label>Venture legal entity (if registered)<input name="ventureEntity" placeholder="Full registered name or Not yet registered"></label>
 <label>Agreement status<select name="status"><option>Draft</option><option>Under Review</option><option>Approved</option><option>Signed</option><option>Archived</option></select></label>
-<label>Effective date<input name="effectiveDate" type="date"></label>
+<label>Effective date<input name="effectiveDate" type="date" readonly></label>
 <label>Agreement term<input name="term" placeholder="e.g. 2 years / until terminated"></label>
 </div></section>
 <section class="agreement-panel"><div class="agreement-panel-heading"><span>02</span><div><h2>Parties &amp; ownership structure</h2><p>Identify each legal party and the form of participation</p></div></div>
 <div class="agreement-grid">
-<label>Party A — legal name<input name="partyA" value="SMAJ ECOSYSTEM LTD" required></label>
-<label>Party A — authorised signatory<input name="signerA" value="Saleh Mala Ajimi"></label>
-<label>Party A — title<input name="titleA" value="Founder & CEO"></label>
-<label>Party B — legal name<input name="partyB" placeholder="Individual or registered legal entity" required></label>
+<label>Party A — legal name<input name="partyA" value="SMAJ ECOSYSTEM LTD" readonly required></label>
+<label>Party A — authorised signatory<input name="signerA" value="Saleh Mala Ajimi" readonly></label>
+<label>Party A — title<input name="titleA" value="Founder & CEO" readonly></label>
+<label>Party B — partner / internal project<input name="partyB" placeholder="Auto-filled for internal projects; enter partner for external agreements" required></label>
 <label>Party B — representative<input name="signerB" placeholder="Full legal name"></label>
 <label>Party B — title<input name="titleB" placeholder="Role / title"></label>
 <label class="span-2">Venture ownership model<select name="ownershipModel"><option value="">Select structure</option><option>SMAJ majority-owned</option><option>Wholly owned by SMAJ</option><option>Joint venture</option><option>Minority investment</option><option>Independent partner venture</option><option>Contractual project participation only</option></select></label>
@@ -88,7 +89,7 @@
 </div><p class="agreement-hint">Choose any country from the dropdown. Country selection alone may not determine the correct court or subnational venue. Obtain local legal review before signing.</p></section>
 <section class="agreement-panel"><div class="agreement-panel-heading"><span>06</span><div><h2>Signatures &amp; execution</h2><p>Draw a signature or upload a signature image for each signatory</p></div></div>
 <div class="signature-grid">
-<div class="signature-card"><h3>Party A — SMAJ ECOSYSTEM LTD</h3><label>Printed name<input name="printA" value="Saleh Mala Ajimi"></label><label>Position<input name="positionA" value="Founder & CEO"></label><div class="signature-pad"><canvas id="signature-a" aria-label="Draw Party A signature"></canvas><span>Draw signature above</span></div><div class="signature-tools"><button type="button" class="btn btn-outline" data-clear="signature-a">Clear</button><label class="upload-signature">Upload signature<input type="file" accept="image/png,image/jpeg,image/webp" data-signature-upload="signature-a"></label></div><label>Date<input name="dateA" type="date"></label></div>
+<div class="signature-card"><h3>Party A — SMAJ ECOSYSTEM LTD</h3><label>Printed name<input name="printA" value="Saleh Mala Ajimi" readonly></label><label>Position<input name="positionA" value="Founder & CEO" readonly></label><div class="signature-pad"><canvas id="signature-a" aria-label="Draw Party A signature"></canvas><span>Draw signature above</span></div><div class="signature-tools"><button type="button" class="btn btn-outline" data-clear="signature-a">Clear</button><label class="upload-signature">Upload signature<input type="file" accept="image/png,image/jpeg,image/webp" data-signature-upload="signature-a"></label></div><label>Date<input name="dateA" type="date"></label></div>
 <div class="signature-card"><h3>Party B — Venture partner</h3><label>Printed name<input name="printB" placeholder="Full legal name"></label><label>Position<input name="positionB" placeholder="Position / title"></label><div class="signature-pad"><canvas id="signature-b" aria-label="Draw Party B signature"></canvas><span>Draw signature above</span></div><div class="signature-tools"><button type="button" class="btn btn-outline" data-clear="signature-b">Clear</button><label class="upload-signature">Upload signature<input type="file" accept="image/png,image/jpeg,image/webp" data-signature-upload="signature-b"></label></div><label>Date<input name="dateB" type="date"></label></div>
 <div class="signature-card"><h3>Witness — Party A</h3><label>Printed name<input name="witnessA" placeholder="Full legal name"></label><div class="signature-pad"><canvas id="signature-wa" aria-label="Draw witness A signature"></canvas><span>Draw signature above</span></div><div class="signature-tools"><button type="button" class="btn btn-outline" data-clear="signature-wa">Clear</button><label class="upload-signature">Upload signature<input type="file" accept="image/png,image/jpeg,image/webp" data-signature-upload="signature-wa"></label></div><label>Date<input name="dateWA" type="date"></label></div>
 <div class="signature-card"><h3>Witness — Party B</h3><label>Printed name<input name="witnessB" placeholder="Full legal name"></label><div class="signature-pad"><canvas id="signature-wb" aria-label="Draw witness B signature"></canvas><span>Draw signature above</span></div><div class="signature-tools"><button type="button" class="btn btn-outline" data-clear="signature-wb">Clear</button><label class="upload-signature">Upload signature<input type="file" accept="image/png,image/jpeg,image/webp" data-signature-upload="signature-wb"></label></div><label>Date<input name="dateWB" type="date"></label></div>
