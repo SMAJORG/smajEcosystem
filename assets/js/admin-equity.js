@@ -12,7 +12,7 @@ $("#add-holder").addEventListener("click",()=>{holders.push({name:"New allocatio
 $("#equity-editor").addEventListener("input",e=>{const row=e.target.closest("[data-index]");if(!row)return;const i=Number(row.dataset.index);if(e.target.name==="holder-name")holders[i].name=e.target.value;if(e.target.name==="holder-kind")holders[i].kind=e.target.value;if(e.target.name==="holder-percent")holders[i].percent=Math.max(0,Number(e.target.value)||0);renderSummary();});
 $("#equity-editor").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;holders.splice(Number(b.dataset.remove),1);render();});
 $("#equity-save").addEventListener("click",savePlan);$("#equity-load").addEventListener("click",loadSelected);$("#equity-new").addEventListener("click",newPlan);
-$("#equity-print").addEventListener("click",()=>{if(!validate(false))return;renderPrintReport();window.print();});
+$("#equity-print").addEventListener("click",downloadAllocationPDF);
 $("#education-percent").addEventListener("input",renderSummary);
 }
 function total(){return holders.reduce((n,h)=>n+(Number(h.percent)||0),0);}
@@ -33,6 +33,51 @@ $("#equity-donut").style.background=valid?"conic-gradient("+stops.join(",")+")":
 $("#fund-ring").style.background=`conic-gradient(#0f9f8f 0 ${education}%,#d1fae5 ${education}% 100%)`;
 renderPrintReport();
 }
+async function downloadAllocationPDF(){
+ if(!validate())return;
+ if(!window.jspdf?.jsPDF){status("The PDF generator did not load. Please reload the page and try again.","error");return;}
+ const button=$("#equity-print");button.disabled=true;status("Preparing your branded ownership report…");
+ try{
+  const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  const W=210,H=297,M=17,CW=W-M*2,navy=[16,27,45],blue=[37,99,235],teal=[20,184,166],ink=[31,41,55],muted=[102,112,133],pale=[245,248,252],line=[220,228,238];
+  const plan=$("#plan-name").value.trim(),entity=$("#legal-entity").value.trim(),state=$("#plan-status").value,date=$("#effective-date").value||"Not specified",t=total(),reserve=Math.max(0,100-t),education=Math.max(0,Math.min(100,Number($("#education-percent").value)||0));
+  const fmt=n=>Number(n||0).toFixed(2)+"%",safeName=(plan||"SMAJ-Ownership-Report").replace(/[^a-z0-9-_]+/gi,"-").replace(/^-|-$/g,"");
+  let page=1,y=0;
+  const logoData=()=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext("2d").drawImage(im,0,0);resolve(cv.toDataURL("image/png"));};im.onerror=reject;im.src="/assets/images/smaj-logo-512.png";});
+  let logo=null;try{logo=await logoData();}catch(e){console.error("SMAJ official logo load failed",e);throw new Error("The official SMAJ logo could not be loaded. Reload the page and try again.");}
+  const header=(section,title,subtitle)=>{if(page>1)pdf.addPage();pdf.setFillColor(...navy);pdf.rect(0,0,W,31,"F");pdf.addImage(logo,"PNG",M,5,20,20);pdf.setTextColor(255,255,255);pdf.setFont("helvetica","bold");pdf.setFontSize(12);pdf.text("SMAJ ECOSYSTEM",M+25,12);pdf.setFont("helvetica","normal");pdf.setFontSize(6.5);pdf.setTextColor(205,216,230);pdf.text("CONNECT  |  EMPOWER  |  GROW",M+25,17);pdf.setFont("helvetica","bold");pdf.setFontSize(6.5);pdf.setTextColor(115,220,207);pdf.text(section.toUpperCase(),W-M,11,{align:"right"});pdf.setTextColor(...navy);pdf.setFontSize(17);pdf.text(title,M,43);pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.setTextColor(...muted);pdf.text(subtitle,M,49);pdf.setDrawColor(...line);pdf.line(M,54,W-M,54);y=64;};
+  const footer=()=>{pdf.setDrawColor(...line);pdf.line(M,H-15,W-M,H-15);pdf.setFont("helvetica","normal");pdf.setFontSize(6.5);pdf.setTextColor(...muted);pdf.text("CONFIDENTIAL  |  MANAGEMENT REPORT  |  NOT A SHARE ISSUANCE",M,H-10);pdf.text("PAGE "+page,W-M,H-10,{align:"right"});};
+  const ensure=h=>{if(y+h>H-23){page++;header("CONTINUED","Ownership & allocation report","SMAJ Ecosystem  |  "+plan);}};
+  const section=label=>{ensure(13);pdf.setFont("helvetica","bold");pdf.setFontSize(9);pdf.setTextColor(...blue);pdf.text(label.toUpperCase(),M,y);y+=7;};
+  const box=(x,yy,w,h)=>{pdf.setFillColor(...pale);pdf.setDrawColor(...line);pdf.roundedRect(x,yy,w,h,2,2,"FD");};
+  const labelValue=(label,value,x,yy,w)=>{pdf.setFont("helvetica","normal");pdf.setFontSize(6.5);pdf.setTextColor(...muted);pdf.text(label,x+4,yy+5);pdf.setFont("helvetica","bold");pdf.setFontSize(8);pdf.setTextColor(...ink);pdf.text(pdf.splitTextToSize(String(value||"—"),w-8).slice(0,2),x+4,yy+10);};
+  header("OWNERSHIP & GOVERNANCE","Ownership & Allocation Report","Prepared for executive, board and partner review");
+  const metaY=y,gap=4,cellW=(CW-gap)/2,cellH=18;
+  [["PLAN / VENTURE",plan],["LEGAL ISSUING ENTITY",entity],["STATUS",state],["EFFECTIVE DATE",date]].forEach((v,i)=>{const x=M+(i%2)*(cellW+gap),yy=metaY+Math.floor(i/2)*(cellH+gap);box(x,yy,cellW,cellH);labelValue(v[0],v[1],x,yy,cellW);});
+  y=metaY+2*(cellH+gap)+5;const statW=(CW-8)/3;
+  [["EQUITY ALLOCATED",fmt(t)],["UNALLOCATED",fmt(reserve)],["VALIDATION",t<=100.0001?"Within 100% limit":"OVER-ALLOCATED"]].forEach((v,i)=>{const x=M+i*(statW+4);box(x,y,statW,22);pdf.setFont("helvetica","normal");pdf.setFontSize(6);pdf.setTextColor(...muted);pdf.text(v[0],x+4,y+7);pdf.setFont("helvetica","bold");pdf.setFontSize(i===2?8:13);pdf.setTextColor(...(i===2?teal:navy));pdf.text(v[1],x+4,y+16);});
+  y+=32;section("Ownership distribution");
+  const chart=document.createElement("canvas");chart.width=480;chart.height=480;const ctx=chart.getContext("2d"),colors=["#2563eb","#14b8a6","#f59e0b","#8b5cf6","#0ea5e9","#64748b","#ec4899","#84cc16"];let angle=-Math.PI/2;
+  const drawSlice=(value,color)=>{const next=angle+(Math.max(0,value)/100)*Math.PI*2;ctx.beginPath();ctx.moveTo(240,240);ctx.arc(240,240,205,angle,next);ctx.closePath();ctx.fillStyle=color;ctx.fill();angle=next;};
+  holders.forEach((h,i)=>drawSlice(Number(h.percent)||0,colors[i%colors.length]));if(reserve>0)drawSlice(reserve,"#e2e8f0");
+  ctx.beginPath();ctx.arc(240,240,125,0,Math.PI*2);ctx.fillStyle="#ffffff";ctx.fill();ctx.textAlign="center";ctx.fillStyle="#101b2d";ctx.font="bold 48px Arial";ctx.fillText(fmt(t),240,230);ctx.fillStyle="#667085";ctx.font="24px Arial";ctx.fillText("ALLOCATED",240,265);
+  pdf.addImage(chart.toDataURL("image/png"),"PNG",M,y-1,57,57);let ly=y+3;
+  holders.forEach((h,i)=>{pdf.setFillColor(...hexRgb(colors[i%colors.length]));pdf.circle(M+66,ly-1,1.7,"F");pdf.setFont("helvetica","normal");pdf.setFontSize(7.5);pdf.setTextColor(...ink);pdf.text(pdf.splitTextToSize(String(h.name||"Unnamed allocation")+" - "+String(h.kind||"Other equity"),CW-91).slice(0,1),M+72,ly);pdf.setFont("helvetica","bold");pdf.text(fmt(h.percent),W-M,ly,{align:"right"});ly+=7;});
+  pdf.setFillColor(226,232,240);pdf.circle(M+66,ly-1,1.7,"F");pdf.setFont("helvetica","normal");pdf.setFontSize(7.5);pdf.text("Unallocated / not issued",M+72,ly);pdf.setFont("helvetica","bold");pdf.text(fmt(reserve),W-M,ly,{align:"right"});y+=Math.max(62,ly-y+8);
+  section("Shareholder / pool breakdown");
+  const cols=[M,M+82,M+145],rowH=8;pdf.setFillColor(...navy);pdf.roundedRect(M,y,CW,9,1,1,"F");pdf.setFont("helvetica","bold");pdf.setFontSize(6.5);pdf.setTextColor(255,255,255);pdf.text("SHAREHOLDER / POOL",cols[0]+3,y+6);pdf.text("ALLOCATION TYPE",cols[1]+3,y+6);pdf.text("SHARE",cols[2]+3,y+6);y+=9;
+  const rows=[...holders.map(h=>[h.name,h.kind,fmt(h.percent)]),["Unallocated","Not issued / unallocated",fmt(reserve)]];
+  rows.forEach((r,i)=>{ensure(rowH+1);if(i%2===0){pdf.setFillColor(247,249,252);pdf.rect(M,y,CW,rowH,"F");}pdf.setDrawColor(...line);pdf.line(M,y+rowH,W-M,y+rowH);pdf.setFont("helvetica","normal");pdf.setFontSize(7);pdf.setTextColor(...ink);pdf.text(pdf.splitTextToSize(String(r[0]||"—"),76).slice(0,1),cols[0]+3,y+5.5);pdf.text(pdf.splitTextToSize(String(r[1]||"—"),57).slice(0,1),cols[1]+3,y+5.5);pdf.setFont("helvetica","bold");pdf.text(String(r[2]),W-M-3,y+5.5,{align:"right"});y+=rowH;});
+  y+=7;section("Education / scholarship fund");box(M,y,CW,23);pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.setTextColor(...teal);pdf.text(fmt(education)+" of distributable profit",M+5,y+9);pdf.setFont("helvetica","normal");pdf.setFontSize(7);pdf.setTextColor(...muted);pdf.text(pdf.splitTextToSize(String($("#education-notes").value||"No fund rules entered."),CW-10).slice(0,2),M+5,y+15);y+=29;
+  const governance=String($("#governance-notes").value||"No governance notes entered.");section("Governance & approval notes");const lines=pdf.splitTextToSize(governance,CW),hh=Math.max(15,lines.length*4+8);ensure(hh);box(M,y,CW,hh);pdf.setFont("helvetica","normal");pdf.setFontSize(7.5);pdf.setTextColor(...ink);pdf.text(lines,M+4,y+6);y+=hh+6;
+  ensure(30);section("Important corporate governance note");pdf.setFont("helvetica","normal");pdf.setFontSize(7);pdf.setTextColor(...muted);const note="This report is a management planning document. It does not itself issue or transfer shares, amend a statutory share register, create shareholder rights or replace required board/shareholder approvals, signed agreements, legal filings or professional review.";pdf.text(pdf.splitTextToSize(note,CW),M,y);
+  for(let i=1;i<=pdf.getNumberOfPages();i++){pdf.setPage(i);pdf.setDrawColor(...line);pdf.line(M,H-15,W-M,H-15);pdf.setFont("helvetica","normal");pdf.setFontSize(6.5);pdf.setTextColor(...muted);pdf.text("CONFIDENTIAL  |  MANAGEMENT REPORT  |  NOT A SHARE ISSUANCE",M,H-10);pdf.text("PAGE "+i,W-M,H-10,{align:"right"});}
+  pdf.save(safeName+".pdf");status("Your branded ownership and allocation PDF has been downloaded.","success");
+ }catch(error){console.error("Ownership report PDF failed",error);status("Could not create the PDF: "+(error?.message||"Unexpected error"),"error");}
+ finally{button.disabled=false;}
+}
+function hexRgb(hex){const v=String(hex).replace("#","");return [parseInt(v.slice(0,2),16),parseInt(v.slice(2,4),16),parseInt(v.slice(4,6),16)];}
+
 function renderPrintReport(){
 const t=total(),reserve=Math.max(0,100-t),education=Math.max(0,Math.min(100,Number($("#education-percent").value)||0)),valid=t<=100.0001;
 let cursor=0;const slices=holders.map((h,i)=>{const from=cursor;cursor+=Math.max(0,Number(h.percent)||0);return palette[i%palette.length]+` ${from}% ${cursor}%`;});if(reserve>0)slices.push(`#e5e7eb ${cursor}% 100%`);
