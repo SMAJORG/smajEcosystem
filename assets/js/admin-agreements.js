@@ -52,6 +52,7 @@ function applyDocumentScope(){
  const set=(name,value)=>{const el=form.elements[name];if(el)el.value=value;};
  const lock=(name,yes)=>{const el=form.elements[name];if(el)el.readOnly=!!yes;};
  if(internal){
+  if(!fieldValue("agreementType"))set("agreementType","Project / Venture Share Agreement");
   set("parentEntity","SMAJ ECOSYSTEM LTD");set("partyA","SMAJ ECOSYSTEM LTD");set("signerA","Saleh Mala Ajimi");set("titleA","Founder & CEO");set("printA","Saleh Mala Ajimi");set("positionA","Founder & CEO");
   set("effectiveDate",localDateValue());
   const app=fieldValue("venture");set("partyB",app?"SMAJ Ecosystem — "+app:"");
