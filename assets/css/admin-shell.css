@@ -48,6 +48,7 @@
  .admin-actions .btn-outline{display:none!important}
  .admin-main,.admin-body.admin-sidebar-collapsed .admin-main{width:100%!important;margin:0!important;padding:22px 14px 52px!important}
  .admin-body.admin-sidebar-collapsed .admin-sidebar{width:min(285px,86vw)!important}
+ .admin-body.admin-sidebar-collapsed .admin-sidebar-link span{width:auto!important;opacity:1!important}
  .admin-hero{align-items:flex-start!important;flex-direction:column!important}
  .admin-hero h1{font-size:29px!important}
 }
