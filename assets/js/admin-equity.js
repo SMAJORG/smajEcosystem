@@ -24,7 +24,7 @@ $("#equity-allocated-note").textContent=t.toFixed(2)+"% assigned";$("#equity-val
 $("#equity-validation-note").textContent=valid?reserve.toFixed(2)+"% unallocated":"Reduce allocations by "+(t-100).toFixed(2)+"%";
 $("#equity-editor-total").textContent="Assigned: "+t.toFixed(2)+"% / 100%";$("#equity-editor-warning").textContent=valid?reserve.toFixed(2)+"% remains unallocated.":"Over-allocated by "+(t-100).toFixed(2)+"%. Reduce the amounts.";
 $("#equity-editor-warning").classList.toggle("invalid",!valid);$("#equity-validation").classList.toggle("invalid",!valid);
-$("#profit-reserve").textContent=education.toFixed(2)+"%";$("#fund-percent").textContent=education.toFixed(2)+"%";
+$("#fund-percent").textContent=education.toFixed(2)+"%";
 $("#equity-rows").innerHTML=holders.map(h=>`<tr><td>${esc(h.name)}</td><td>${esc(h.kind)}</td><td>${(Number(h.percent)||0).toFixed(2)}%</td></tr>`).join("")+`<tr><td><strong>Unallocated</strong></td><td>Not issued / unallocated</td><td><strong>${reserve.toFixed(2)}%</strong></td></tr>`;
 $("#equity-legend").innerHTML=holders.map((h,i)=>`<div class="equity-legend-item"><span class="equity-legend-label"><i class="equity-swatch" style="background:${palette[i%palette.length]}"></i>${esc(h.name)}</span><b>${(Number(h.percent)||0).toFixed(2)}%</b></div>`).join("")+`<div class="equity-legend-item"><span class="equity-legend-label"><i class="equity-swatch" style="background:#e5e7eb"></i>Unallocated</span><b>${reserve.toFixed(2)}%</b></div>`;
 let cursor=0;const stops=holders.map((h,i)=>{const start=cursor;cursor+=Math.max(0,Number(h.percent)||0);return palette[i%palette.length]+` ${start}% ${cursor}%`;});
