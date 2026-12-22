@@ -83,6 +83,17 @@ function renderProfile(container, member) {
     biography.textContent = member.biography;
     content.append(eyebrow, name, role, biography);
 
+    if (member.slug === "saleh-mala-ajimi") {
+        const portfolioLink = document.createElement("a");
+        portfolioLink.className = "btn btn-primary";
+        portfolioLink.href = "https://devsmaj.github.io/devsmaj/";
+        portfolioLink.target = "_blank";
+        portfolioLink.rel = "noopener noreferrer";
+        portfolioLink.textContent = "View Full Portfolio";
+        portfolioLink.setAttribute("aria-label", "View Saleh Mala Ajimi's full portfolio");
+        content.append(portfolioLink);
+    }
+
     if (member.skills?.length) {
         const heading = document.createElement("h2");
         heading.textContent = "Focus areas";
