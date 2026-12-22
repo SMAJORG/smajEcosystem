@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   bindLogout();
   if (!(await guardAdmin())) return;
   populateCountries();
+  installClauseDropdowns();
   initSignaturePads();
   bindForm();
   updateAllocationTotal();
@@ -34,9 +35,46 @@ function populateCountries() {
   const select = $("#governing-country");
   COUNTRY_LIST.forEach(country => { const option = document.createElement("option"); option.value = country; option.textContent = country; select.append(option); });
 }
+const CLAUSE_FIELDS = {
+ profit:"Profit distribution and payment waterfall", revenue:"Revenue share calculation and payment", vesting:"Vesting, milestones and performance", contributions:"Capital, funding and contributions",
+ smajDuties:"SMAJ responsibilities and support", partyBDuties:"Party B responsibilities and delivery", authority:"Management authority and reserved decisions", ip:"Intellectual property ownership and licences", confidentiality:"Confidentiality, data and security", special:"Special conditions and additional agreed terms",
+ exit:"Termination and exit conditions", exitConsequences:"Consequences of termination and handover", courts:"Courts, venue and jurisdiction", lawNotes:"Governing law and jurisdiction notes",
+ scheduleA:"Schedule A — ownership and participation", scheduleB:"Schedule B — contributions and budget", scheduleC:"Schedule C — background intellectual property and licences", scheduleD:"Schedule D — reserved matters and authority", scheduleE:"Schedule E — company records and resolutions"
+};
+const CLAUSE_OPTIONS = [
+ {label:"Balanced standard clause",build:t=>"The parties shall act reasonably and in good faith in relation to "+t.toLowerCase()+". Each party shall perform its agreed obligations, provide information reasonably required by the other party, keep appropriate records and promptly notify the other party of any material issue. Any material change must be agreed in writing by authorised representatives of both parties."},
+ {label:"Enhanced protection and controls",build:t=>"The parties shall maintain appropriate controls and records for "+t.toLowerCase()+". No party may materially vary, waive, transfer or commit the other party in relation to this matter without prior written approval from the authorised representative(s) specified in this agreement. Each party shall promptly disclose any conflict, breach, loss or material risk and take reasonable steps to mitigate it. Rights and remedies under this clause are subject to applicable law."},
+ {label:"Milestone and performance-based clause",build:t=>"The parties shall implement "+t.toLowerCase()+" against written deliverables, responsible owners and agreed target dates. Progress shall be reviewed at the agreed reporting intervals and supported by reasonable evidence. If a milestone is missed, the responsible party shall provide a corrective action plan within a reasonable period. Any adjustment to scope, timing, cost or allocation must be approved in writing by both parties before it takes effect."},
+ {label:"Mutual obligations and cooperation",build:t=>"Each party shall cooperate in good faith on "+t.toLowerCase()+", provide timely information and decisions within its control, and avoid actions that materially obstruct the other party’s performance. Each party remains responsible for its own personnel, costs and legal compliance unless expressly agreed otherwise in writing. The parties shall meet or communicate promptly to resolve operational issues and record material decisions in writing."},
+ {label:"Concise short-form clause",build:t=>"The parties shall comply with the agreed arrangements for "+t.toLowerCase()+", maintain accurate supporting records and promptly notify one another of material changes or issues. No amendment is effective unless made in writing and approved by authorised representatives of both parties."}
+];
+function installClauseDropdowns(){
+ Object.entries(CLAUSE_FIELDS).forEach(([name,topic])=>{
+  const field=form.elements[name];if(!field||field.dataset.clausePicker==="ready")return;field.dataset.clausePicker="ready";
+  const label=field.closest("label");if(!label)return;
+  const picker=document.createElement("select");picker.className="agreement-clause-picker";picker.setAttribute("aria-label","Choose a clause for "+topic);
+  const first=document.createElement("option");first.value="";first.textContent="Choose a paragraph template (optional)";picker.append(first);
+  CLAUSE_OPTIONS.forEach((option,index)=>{const el=document.createElement("option");el.value=String(index);el.textContent=option.label;picker.append(el);});
+  const custom=document.createElement("option");custom.value="custom";custom.textContent="Custom — write manually";picker.append(custom);
+  const wrap=document.createElement("span");wrap.className="agreement-clause-picker-wrap";wrap.append(picker);label.insertBefore(wrap,field);
+  picker.addEventListener("change",()=>{if(picker.value==="custom"){field.value="";field.focus();return;}if(picker.value===""){return;}const choice=CLAUSE_OPTIONS[Number(picker.value)];if(!choice)return;field.value=choice.build(topic);field.dispatchEvent(new Event("input",{bubbles:true}));field.focus();});
+ });
+}
+function syncPartyBDetails(){
+ const representative=fieldValue("signerB"),role=fieldValue("titleB");if($("#agreement-scope").value==="internal")return;
+ if(representative)form.elements.printB.value=representative;if(role)form.elements.positionB.value=role;
+ const partyB=fieldValue("partyB");document.querySelectorAll("[data-party-b-name]").forEach(el=>el.textContent=partyB||"Party B");
+ document.querySelectorAll("[data-party-b-representative]").forEach(el=>el.textContent=representative||"Party B representative");
+}
+function bindPartyBFields(){
+ const copy=(source,target)=>{const from=form.elements[source],to=form.elements[target];if(!from||!to)return;from.addEventListener("input",()=>{to.value=from.value;});from.addEventListener("change",()=>{to.value=from.value;});};
+ copy("signerB","printB");copy("titleB","positionB");
+ ["partyB","signerB","titleB"].forEach(name=>{const field=form.elements[name];if(field){field.addEventListener("input",syncPartyBDetails);field.addEventListener("change",syncPartyBDetails);}});syncPartyBDetails();
+}
 function bindForm() {
   $("#agreement-scope").addEventListener("change", applyDocumentScope);
   form.elements.venture.addEventListener("input",()=>{if($("#agreement-scope").value==="internal")form.elements.partyB.value=form.elements.venture.value.trim()?"SMAJ Ecosystem — "+form.elements.venture.value.trim():"";});
+  bindPartyBFields();
   applyDocumentScope();
   ["#agreement-pdf","#agreement-pdf-bottom"].forEach(selector => $(selector).addEventListener("click", generatePDF));
   ["#agreement-reset","#agreement-reset-bottom"].forEach(selector => $(selector).addEventListener("click", resetForm));
@@ -63,6 +101,7 @@ function applyDocumentScope(){
   form.elements.agreementType.value="";
   ["parentEntity","partyA","signerA","titleA","printA","positionA","effectiveDate"].forEach(n=>lock(n,false));
   form.elements.parentEntity.placeholder="Enter the actual legal entity";form.elements.partyA.placeholder="Partner / issuing legal entity";form.elements.partyB.placeholder="Partner or counterparty legal name";
+  syncPartyBDetails();
  }
 }
 function updateAllocationTotal() {
@@ -123,7 +162,7 @@ function collectData(){
 function setStatus(message,type="info"){statusBox.textContent=message;statusBox.dataset.type=type;}
 function resetForm(){
   if(!confirm("Clear all agreement fields and signatures?"))return;
-  form.reset();["signature-a","signature-b","signature-wa","signature-wb"].forEach(clearSignature);updateAllocationTotal();applyDocumentScope();setStatus("Form reset. Choose internal or external partner and enter the application / project name.");
+  form.reset();document.querySelectorAll(".agreement-clause-picker").forEach(select=>select.value="");["signature-a","signature-b","signature-wa","signature-wb"].forEach(clearSignature);updateAllocationTotal();applyDocumentScope();syncPartyBDetails();setStatus("Form reset. Choose internal or external partner and enter the application / project name.");
 }
 async function generatePDF(){
   if(!form.reportValidity())return;
@@ -131,6 +170,7 @@ async function generatePDF(){
   const data=collectData();
   const generatedAt=new Date();
   data.agreementId=makeAgreementId();data.generatedAt=generatedAt.toLocaleString(undefined,{dateStyle:"long",timeStyle:"short"});
+  if(data.documentScope==="partner"){data.printB=data.signerB||data.printB;data.positionB=data.titleB||data.positionB;}
   if(data.documentScope==="internal"){data.parentEntity="SMAJ ECOSYSTEM LTD";data.partyA="SMAJ ECOSYSTEM LTD";data.signerA="Saleh Mala Ajimi";data.titleA="Founder & CEO";data.printA="Saleh Mala Ajimi";data.positionA="Founder & CEO";data.effectiveDate=data.effectiveDate||localDateValue();data.partyB="SMAJ Ecosystem — "+data.venture;}
   ["dateA","dateB","dateWA","dateWB"].forEach((name,index)=>{const sig=[data.signatures.a,data.signatures.b,data.signatures.wa,data.signatures.wb][index];if(sig&&!data[name])data[name]=localDateValue();});
   const total=Number(data.smajShare||0)+Number(data.partyBShare||0)+Number(data.otherShare||0);
