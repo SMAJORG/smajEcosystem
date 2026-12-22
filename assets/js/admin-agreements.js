@@ -246,7 +246,7 @@ async function generatePDF(){
       pdf.setDrawColor(130,143,160);pdf.line(margin+4,y+30,margin+contentW-4,y+30);pdf.setFontSize(6);pdf.setTextColor(...muted);pdf.text("SIGNATURE",margin+4,y+34);y+=42;
     };
     await signatureBlock("PARTY A — SMAJ ECOSYSTEM LTD",data.printA,data.positionA,data.dateA,"a");
-    await signatureBlock("PARTY B — VENTURE PARTNER",data.printB,data.positionB,data.dateB,"b");
+    await signatureBlock("PARTY B — "+text(data.partyB).toUpperCase(),data.printB,data.positionB,data.dateB,"b");
     await signatureBlock("WITNESS — PARTY A",data.witnessA,"Witness",data.dateWA,"wa");
     await signatureBlock("WITNESS — PARTY B",data.witnessB,"Witness",data.dateWB,"wb");
     paragraph("Execution reminder","Signature images inserted into this PDF are visual signature marks only. This tool does not verify identity, authority, witness eligibility, signing intent or electronic-signature compliance.");
