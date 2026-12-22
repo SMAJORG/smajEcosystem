@@ -6,23 +6,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/admin.css"><link rel="stylesheet" href="/assets/css/admin-equity.css?v=20261222-3">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css"><link rel="stylesheet" href="/assets/css/admin-shell.css?v=20261222-3">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css"><link rel="stylesheet" href="/assets/css/admin-shell.css?v=20261222-4">
 </head>
 <body class="admin-body" data-admin-page="equity">
 <header class="admin-topbar"><div class="admin-topbar-left">
 <a href="/admin.html" class="admin-brand"><img src="/assets/images/smaj-logo-512.png" alt="SMAJ Ecosystem official logo"><span>SMAJ Ecosystem<small>COMMAND CENTRE</small></span></a>
-<nav class="admin-sidebar" aria-label="Admin sections">
-<a class="admin-sidebar-link" href="/admin.html"><i class="bx bx-grid-alt"></i>Overview</a>
-<a class="admin-sidebar-link" href="/admin-collaborators.html"><i class="bx bx-buildings"></i>Companies</a>
-<a class="admin-sidebar-link" href="/admin-team.html"><i class="bx bx-group"></i>People</a>
-<a class="admin-sidebar-link" href="/ventures/"><i class="bx bx-briefcase-alt-2"></i>Projects</a>
-<a class="admin-sidebar-link active" href="/admin-equity.html" aria-current="page"><i class="bx bx-wallet"></i>Finance</a>
+<nav class="admin-sidebar" id="admin-navigation" aria-label="Admin sections">
+<a class="admin-sidebar-link" href="/admin.html" data-nav-key="overview"><i class="bx bx-grid-alt" aria-hidden="true"></i><span>Overview</span></a>
+<a class="admin-sidebar-link" href="/admin-collaborators.html" data-nav-key="companies"><i class="bx bx-buildings" aria-hidden="true"></i><span>Companies</span></a>
+<a class="admin-sidebar-link" href="/admin-team.html" data-nav-key="people"><i class="bx bx-group" aria-hidden="true"></i><span>People</span></a>
+<a class="admin-sidebar-link" href="/ventures/" data-nav-key="projects"><i class="bx bx-briefcase-alt-2" aria-hidden="true"></i><span>Projects</span></a>
+<a class="admin-sidebar-link" href="/admin-equity.html" data-nav-key="finance"><i class="bx bx-wallet" aria-hidden="true"></i><span>Finance</span></a>
 <div class="admin-sidebar-divider" aria-hidden="true"></div>
-<a class="admin-sidebar-link" href="/admin-news.html"><i class="bx bx-news"></i>Content</a>
-<a class="admin-sidebar-link" href="/admin-agreements.html"><i class="bx bx-file"></i>Agreements</a>
+<a class="admin-sidebar-link" href="/admin.html" data-nav-key="applications"><i class="bx bx-list-check" aria-hidden="true"></i><span>Applications</span></a>
+<a class="admin-sidebar-link" href="/admin-news.html" data-nav-key="content"><i class="bx bx-news" aria-hidden="true"></i><span>Content</span></a>
+<a class="admin-sidebar-link" href="/admin-team.html" data-nav-key="team-records"><i class="bx bx-user" aria-hidden="true"></i><span>Team records</span></a>
+<a class="admin-sidebar-link" href="/admin-collaborators.html" data-nav-key="collaborators"><i class="bx bx-network-chart" aria-hidden="true"></i><span>Collaborators</span></a>
+<a class="admin-sidebar-link" href="/admin-agreements.html" data-nav-key="agreements"><i class="bx bx-file" aria-hidden="true"></i><span>Agreements</span></a>
+<a class="admin-sidebar-link" href="/admin-equity.html" data-nav-key="equity"><i class="bx bx-pie-chart-alt-2" aria-hidden="true"></i><span>Equity &amp; Allocation</span></a>
 </nav></div><nav class="admin-actions"><a href="/" class="btn btn-outline">Website</a><button type="button" class="btn btn-primary" data-admin-logout>Logout</button></nav></header>
 <main class="admin-main equity-main">
-<section class="admin-hero"><div><span class="application-kicker">Finance &amp; Governance</span><h1>Equity &amp; Allocation</h1><p>Understand, prepare, review and save ownership plans for SMAJ ventures.</p></div><div class="admin-hero-actions"><button class="btn btn-outline" type="button" id="equity-new"><i class="bx bx-plus"></i>New plan</button><button class="btn btn-primary" type="button" id="equity-print"><i class="bx bx-printer"></i>Print allocation report</button></div></section>
+<section class="admin-hero"><div><span class="application-kicker">Finance &amp; Governance</span><h1>Equity &amp; Allocation</h1><p>Understand, prepare, review and save ownership plans for SMAJ ventures.</p></div></div></section>
 
 <section class="admin-panel equity-guide">
 <div class="equity-panel-heading"><div><span class="application-kicker">START HERE</span><h2>Understand the allocation from top to bottom</h2><p>Read this before entering percentages.</p></div></div>
@@ -86,10 +90,10 @@
 
 <section class="admin-panel equity-save-panel equity-step">
 <div class="equity-step-heading"><span>FINAL STEP</span><div><h2>Review and save your plan</h2><p>Save only after completing the details, allocation, graph review and governance notes above.</p></div></div>
-<div class="equity-save-row"><div><label for="saved-plans">Previously saved plans</label><select id="saved-plans"><option value="">Choose a saved plan…</option></select></div><button class="btn btn-outline" id="equity-load" type="button">Load selected plan</button><button class="btn btn-primary" id="equity-save" type="button"><i class="bx bx-save"></i>Save allocation plan</button></div>
+<div class="equity-save-row"><div><label for="saved-plans">Previously saved plans</label><select id="saved-plans"><option value="">Choose a saved plan…</option></select></div><button class="btn btn-outline" id="equity-load" type="button">Load selected plan</button><button class="btn btn-outline" id="equity-new" type="button"><i class="bx bx-plus"></i>New plan</button><button class="btn btn-outline" id="equity-print" type="button"><i class="bx bx-printer"></i>Print allocation report</button><button class="btn btn-primary" id="equity-save" type="button"><i class="bx bx-save"></i>Save allocation plan</button></div>
 <p class="equity-status" id="equity-status" role="status" aria-live="polite">Complete the sections above, then save here. Draft example figures are not legal ownership records.</p>
 </section>
 </main>
 <section id="equity-print-report" aria-hidden="true"></section>
-<script src="/assets/js/env.js"></script><script type="module" src="/assets/js/admin-equity.js?v=20261222-3"></script><script src="/assets/js/admin-shell.js?v=20261222-3" defer></script>
+<script src="/assets/js/env.js"></script><script type="module" src="/assets/js/admin-equity.js?v=20261222-3"></script><script src="/assets/js/admin-shell.js?v=20261222-4" defer></script>
 </body></html>
