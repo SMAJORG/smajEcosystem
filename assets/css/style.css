@@ -2716,10 +2716,30 @@ section {
 }
 
 
-/* Saleh's portfolio link on his leadership profile */
+/* Saleh's portfolio link sits directly beneath his portrait. */
 .team-profile-portfolio-link {
-    display: inline-flex;
-    margin-top: 28px;
-    position: relative;
-    z-index: 1;
+    display: flex;
+    margin-top: 18px;
+    max-width: 100%;
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+    .team-profile-shell {
+        gap: 26px;
+        padding: 20px;
+    }
+
+    .team-profile-portrait {
+        max-width: 100%;
+    }
+
+    .team-profile-portfolio-link {
+        margin-top: 14px;
+        width: 100%;
+    }
+
+    .team-profile-socials {
+        margin-top: 26px;
+    }
 }
