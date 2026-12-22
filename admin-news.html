@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="/assets/css/style.css">
     <link rel="stylesheet" href="/assets/css/admin.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
-<link rel="stylesheet" href="/assets/css/admin-shell.css?v=20261222-2">
+<link rel="stylesheet" href="/assets/css/admin-shell.css?v=20261222-4">
 </head>
 <body class="admin-body" data-admin-page="news">
     <header class="admin-topbar">
@@ -24,19 +24,19 @@
                 <img src="/assets/images/smaj-logo-512.png" alt="SMAJ Ecosystem Logo">
                 <span>SMAJ Ecosystem<small>COMMAND CENTRE</small></span>
             </a>
-            <nav class="admin-sidebar" aria-label="Admin sections">
-<a class="admin-sidebar-link " href="/admin.html" ><i class="bx bx-grid-alt"></i>Overview</a>
-<a class="admin-sidebar-link " href="/admin-collaborators.html" ><i class="bx bx-buildings"></i>Companies</a>
-<a class="admin-sidebar-link " href="/admin-team.html" ><i class="bx bx-group"></i>People</a>
-<a class="admin-sidebar-link" href="/ventures/"><i class="bx bx-briefcase-alt-2"></i>Projects</a>
-<a class="admin-sidebar-link " href="/admin-equity.html" ><i class="bx bx-wallet"></i>Finance</a>
+            <nav class="admin-sidebar" id="admin-navigation" aria-label="Admin sections">
+<a class="admin-sidebar-link" href="/admin.html" data-nav-key="overview"><i class="bx bx-grid-alt" aria-hidden="true"></i><span>Overview</span></a>
+<a class="admin-sidebar-link" href="/admin-collaborators.html" data-nav-key="companies"><i class="bx bx-buildings" aria-hidden="true"></i><span>Companies</span></a>
+<a class="admin-sidebar-link" href="/admin-team.html" data-nav-key="people"><i class="bx bx-group" aria-hidden="true"></i><span>People</span></a>
+<a class="admin-sidebar-link" href="/ventures/" data-nav-key="projects"><i class="bx bx-briefcase-alt-2" aria-hidden="true"></i><span>Projects</span></a>
+<a class="admin-sidebar-link" href="/admin-equity.html" data-nav-key="finance"><i class="bx bx-wallet" aria-hidden="true"></i><span>Finance</span></a>
 <div class="admin-sidebar-divider" aria-hidden="true"></div>
-<a class="admin-sidebar-link " href="/admin.html"><i class="bx bx-list-check"></i>Applications</a>
-<a class="admin-sidebar-link active" href="/admin-news.html"><i class="bx bx-news"></i>Content</a>
-<a class="admin-sidebar-link " href="/admin-team.html"><i class="bx bx-user"></i>Team records</a>
-<a class="admin-sidebar-link " href="/admin-collaborators.html"><i class="bx bx-network-chart"></i>Collaborators</a>
-<a class="admin-sidebar-link " href="/admin-agreements.html"><i class="bx bx-file"></i>Agreements</a>
-<a class="admin-sidebar-link " href="/admin-equity.html"><i class="bx bx-pie-chart-alt-2"></i>Equity &amp; Allocation</a>
+<a class="admin-sidebar-link" href="/admin.html" data-nav-key="applications"><i class="bx bx-list-check" aria-hidden="true"></i><span>Applications</span></a>
+<a class="admin-sidebar-link" href="/admin-news.html" data-nav-key="content"><i class="bx bx-news" aria-hidden="true"></i><span>Content</span></a>
+<a class="admin-sidebar-link" href="/admin-team.html" data-nav-key="team-records"><i class="bx bx-user" aria-hidden="true"></i><span>Team records</span></a>
+<a class="admin-sidebar-link" href="/admin-collaborators.html" data-nav-key="collaborators"><i class="bx bx-network-chart" aria-hidden="true"></i><span>Collaborators</span></a>
+<a class="admin-sidebar-link" href="/admin-agreements.html" data-nav-key="agreements"><i class="bx bx-file" aria-hidden="true"></i><span>Agreements</span></a>
+<a class="admin-sidebar-link" href="/admin-equity.html" data-nav-key="equity"><i class="bx bx-pie-chart-alt-2" aria-hidden="true"></i><span>Equity &amp; Allocation</span></a>
 </nav>
         </div>
         <nav class="admin-actions">
@@ -227,6 +227,6 @@
 
     <script src="/assets/js/env.js"></script>
     <script type="module" src="/assets/js/admin-news.js"></script>
-<script src="/assets/js/admin-shell.js?v=20261222-2" defer></script>
+<script src="/assets/js/admin-shell.js?v=20261222-4" defer></script>
 </body>
 </html>
