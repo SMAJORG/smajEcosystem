@@ -35,11 +35,33 @@ function populateCountries() {
   COUNTRY_LIST.forEach(country => { const option = document.createElement("option"); option.value = country; option.textContent = country; select.append(option); });
 }
 function bindForm() {
+  $("#agreement-scope").addEventListener("change", applyDocumentScope);
+  form.elements.venture.addEventListener("input",()=>{if($("#agreement-scope").value==="internal")form.elements.partyB.value=form.elements.venture.value.trim()?"SMAJ Ecosystem — "+form.elements.venture.value.trim():"";});
+  applyDocumentScope();
   ["#agreement-pdf","#agreement-pdf-bottom"].forEach(selector => $(selector).addEventListener("click", generatePDF));
   ["#agreement-reset","#agreement-reset-bottom"].forEach(selector => $(selector).addEventListener("click", resetForm));
   ["[name=smajShare]","[name=partyBShare]","[name=otherShare]"].forEach(selector => $(selector).addEventListener("input", updateAllocationTotal));
   document.querySelectorAll("[data-clear]").forEach(button => button.addEventListener("click", () => clearSignature(button.dataset.clear)));
   document.querySelectorAll("[data-signature-upload]").forEach(input => input.addEventListener("change", handleSignatureUpload));
+}
+
+function localDateValue(){const d=new Date();const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day;}
+function makeAgreementId(){const d=new Date();const stamp=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("");const time=[String(d.getHours()).padStart(2,"0"),String(d.getMinutes()).padStart(2,"0"),String(d.getSeconds()).padStart(2,"0")].join("");return "SMAJ-AGR-"+stamp+"-"+time;}
+function applyDocumentScope(){
+ const internal=$("#agreement-scope").value==="internal";
+ const set=(name,value)=>{const el=form.elements[name];if(el)el.value=value;};
+ const lock=(name,yes)=>{const el=form.elements[name];if(el)el.readOnly=!!yes;};
+ if(internal){
+  set("parentEntity","SMAJ ECOSYSTEM LTD");set("partyA","SMAJ ECOSYSTEM LTD");set("signerA","Saleh Mala Ajimi");set("titleA","Founder & CEO");set("printA","Saleh Mala Ajimi");set("positionA","Founder & CEO");
+  set("effectiveDate",localDateValue());
+  const app=fieldValue("venture");set("partyB",app?"SMAJ Ecosystem — "+app:"");
+  lock("parentEntity",true);lock("partyA",true);lock("signerA",true);lock("titleA",true);lock("printA",true);lock("positionA",true);lock("effectiveDate",true);
+  form.elements.partyB.placeholder="Automatically follows the application / project name";
+ }else{
+  ["parentEntity","partyA","signerA","titleA","printA","positionA","partyB","signerB","titleB","effectiveDate"].forEach(n=>set(n,""));
+  ["parentEntity","partyA","signerA","titleA","printA","positionA","effectiveDate"].forEach(n=>lock(n,false));
+  form.elements.parentEntity.placeholder="Enter the actual legal entity";form.elements.partyA.placeholder="Partner / issuing legal entity";form.elements.partyB.placeholder="Partner or counterparty legal name";
+ }
 }
 function updateAllocationTotal() {
   const values = ["smajShare","partyBShare","otherShare"].map(name => Number(form.elements[name].value) || 0);
@@ -99,12 +121,16 @@ function collectData(){
 function setStatus(message,type="info"){statusBox.textContent=message;statusBox.dataset.type=type;}
 function resetForm(){
   if(!confirm("Clear all agreement fields and signatures?"))return;
-  form.reset();["signature-a","signature-b","signature-wa","signature-wb"].forEach(clearSignature);updateAllocationTotal();setStatus("Form cleared. No agreement data has been saved.");
+  form.reset();["signature-a","signature-b","signature-wa","signature-wb"].forEach(clearSignature);updateAllocationTotal();applyDocumentScope();setStatus("Form reset. Choose internal or external partner and enter the application / project name.");
 }
 async function generatePDF(){
   if(!form.reportValidity())return;
-  if(!window.jspdf?.jsPDF){setStatus("PDF library did not load. Check your internet connection and reload the page.","error");return;}
+  if(!window.jspdf?.jsPDF){setStatus("The local PDF generator is unavailable. Reload the page; if the error remains, contact the administrator.","error");return;}
   const data=collectData();
+  const generatedAt=new Date();
+  data.agreementId=makeAgreementId();data.generatedAt=generatedAt.toLocaleString(undefined,{dateStyle:"long",timeStyle:"short"});
+  if(data.documentScope==="internal"){data.parentEntity="SMAJ ECOSYSTEM LTD";data.partyA="SMAJ ECOSYSTEM LTD";data.signerA="Saleh Mala Ajimi";data.titleA="Founder & CEO";data.printA="Saleh Mala Ajimi";data.positionA="Founder & CEO";data.effectiveDate=data.effectiveDate||localDateValue();data.partyB="SMAJ Ecosystem — "+data.venture;}
+  ["dateA","dateB","dateWA","dateWB"].forEach((name,index)=>{const sig=[data.signatures.a,data.signatures.b,data.signatures.wa,data.signatures.wb][index];if(sig&&!data[name])data[name]=localDateValue();});
   const total=Number(data.smajShare||0)+Number(data.partyBShare||0)+Number(data.otherShare||0);
   if(total>100.0001){setStatus("Ownership allocation exceeds 100%. Correct the percentages before exporting.","error");return;}
   const button=$("#agreement-pdf");button.disabled=true;setStatus("Preparing your branded agreement PDF…");
@@ -124,7 +150,7 @@ async function generatePDF(){
       if(subtitle){pdf.setTextColor(...muted);pdf.setFontSize(8);pdf.setFont("helvetica","normal");pdf.text(subtitle,margin,45);}
       y=55;
     };
-    const footer=()=>{pdf.setDrawColor(225,29,46);pdf.setLineWidth(.35);pdf.line(margin,pageH-15,pageW-margin,pageH-15);pdf.setFont("helvetica","normal");pdf.setFontSize(6.5);pdf.setTextColor(...muted);pdf.text(data.agreementId||"SMAJ AGREEMENT",margin,pageH-10);pdf.text("CONFIDENTIAL • REVIEW BEFORE EXECUTION",pageW/2,pageH-10,{align:"center"});pdf.text("PAGE "+pdf.internal.getCurrentPageInfo().pageNumber,pageW-margin,pageH-10,{align:"right"});};
+    const footer=()=>{pdf.setDrawColor(225,29,46);pdf.setLineWidth(.35);pdf.line(margin,pageH-15,pageW-margin,pageH-15);pdf.setFont("helvetica","normal");pdf.setFontSize(6.5);pdf.setTextColor(...muted);pdf.text(data.agreementId||"SMAJ AGREEMENT",margin,pageH-10);pdf.text("CONFIDENTIAL • "+text(data.venture).toUpperCase()+" • REVIEW BEFORE EXECUTION",pageW/2,pageH-10,{align:"center"});pdf.text("PAGE "+pdf.internal.getCurrentPageInfo().pageNumber,pageW-margin,pageH-10,{align:"right"});};
     const ensure=(height)=>{if(y+height>pageH-23){footer();addHeader("Continuation","Agreement details");}};
     const heading=(label)=>{ensure(13);pdf.setFont("helvetica","bold");pdf.setFontSize(9);pdf.setTextColor(...red);pdf.text(label.toUpperCase(),margin,y);y+=6;};
     const line=(label,value)=>{const v=text(value);pdf.setFont("helvetica","bold");pdf.setFontSize(7.5);pdf.setTextColor(...muted);const lab=label+": ";const labW=pdf.getTextWidth(lab);const lines=pdf.splitTextToSize(v,contentW-labW-2);const h=Math.max(5,lines.length*4);ensure(h+2);pdf.setFont("helvetica","bold");pdf.setTextColor(...ink);pdf.text(lab,margin,y);pdf.setFont("helvetica","normal");pdf.text(lines,margin+labW,y);y+=h+2;};
@@ -134,15 +160,15 @@ async function generatePDF(){
     try{const logo=await loadImage("/assets/images/smaj-logo-512.png");const logoData=await imageToPngData(logo);pdf.addImage(logoData,"PNG",margin,23,28,28,undefined,"FAST");}catch(e){pdf.setTextColor(255,255,255);pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.text("SMAJ ECOSYSTEM",margin,35);}
     pdf.setTextColor(255,255,255);pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.text("CONNECT  •  EMPOWER  •  GROW",margin,57);
     pdf.setFillColor(...teal);pdf.rect(margin,73,24,1.4,"F");
-    pdf.setFont("helvetica","bold");pdf.setFontSize(27);pdf.text("MASTER",margin,100);pdf.text("AGREEMENT",margin,114);
-    pdf.setFont("helvetica","normal");pdf.setFontSize(14);pdf.setTextColor(220,228,238);pdf.text("& SHARE ALLOCATION",margin,127);
+    pdf.setFont("helvetica","bold");pdf.setFontSize(23);const docTitle=text(data.agreementType).toUpperCase();const titleLines=pdf.splitTextToSize(docTitle,contentW);pdf.text(titleLines,margin,100);
+    pdf.setFont("helvetica","normal");pdf.setFontSize(13);pdf.setTextColor(220,228,238);pdf.text(text(data.venture),margin,122);
     pdf.setFontSize(9);pdf.setTextColor(255,255,255);pdf.text(text(data.agreementType).toUpperCase(),margin,145);
     pdf.setFillColor(35,53,76);pdf.roundedRect(margin,177,contentW,63,4,4,"F");
-    pdf.setFont("helvetica","bold");pdf.setFontSize(7);pdf.setTextColor(180,197,217);pdf.text("AGREEMENT REFERENCE",margin+8,191);
+    pdf.setFont("helvetica","bold");pdf.setFontSize(7);pdf.setTextColor(180,197,217);pdf.text("DOCUMENT REFERENCE",margin+8,191);
     pdf.setFontSize(13);pdf.setTextColor(255,255,255);pdf.text(text(data.agreementId),margin+8,200);
-    pdf.setFontSize(7);pdf.setTextColor(180,197,217);pdf.text("PARENT ENTITY",margin+8,216);pdf.text("VENTURE / PROJECT",margin+93,216);
-    pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.setTextColor(255,255,255);pdf.text(text(data.parentEntity),margin+8,224);pdf.text(text(data.venture),margin+93,224);
-    pdf.setFontSize(7);pdf.setTextColor(220,228,238);pdf.text("CONFIDENTIAL DOCUMENT • PREPARED FOR REVIEW",margin,269);
+    pdf.setFontSize(7);pdf.setTextColor(180,197,217);pdf.text("ISSUING ENTITY",margin+8,216);pdf.text("DOCUMENT GENERATED",margin+93,216);
+    pdf.setFont("helvetica","normal");pdf.setFontSize(9);pdf.setTextColor(255,255,255);pdf.text(text(data.parentEntity),margin+8,224);pdf.text(text(data.generatedAt),margin+93,224);
+    pdf.setFontSize(7);pdf.setTextColor(220,228,238);pdf.text("CONFIDENTIAL CORPORATE DOCUMENT • "+text(data.venture).toUpperCase(),margin,269);
     pdf.text("This PDF reflects information entered by the parties. Obtain legal review before signing.",margin,275);
     footer();
     pdf.addPage();
@@ -182,7 +208,7 @@ async function generatePDF(){
     await signatureBlock("WITNESS — PARTY B",data.witnessB,"Witness",data.dateWB,"wb");
     paragraph("Execution reminder","Signature images inserted into this PDF are visual signature marks only. This tool does not verify identity, authority, witness eligibility, signing intent or electronic-signature compliance.");
     for(let i=1;i<=pdf.getNumberOfPages();i++){pdf.setPage(i);if(i>1)footer();}
-    const filename=(data.agreementId||"SMAJ-Agreement").replace(/[^a-z0-9-_]/gi,"_")+".pdf";
+    const safe=(v)=>String(v||"").normalize("NFKD").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"");const filename=[safe(data.venture),safe(data.agreementType),"SMAJ"].filter(Boolean).join("-")+".pdf";
     pdf.save(filename);setStatus("PDF downloaded. Review all entries and attachments with qualified counsel before execution.","success");
   } catch(error){console.error("Agreement PDF generation failed",error);setStatus("PDF generation failed: "+(error?.message||"Unexpected error")+". Please reload and try again.","error");}
   finally{button.disabled=false;}
