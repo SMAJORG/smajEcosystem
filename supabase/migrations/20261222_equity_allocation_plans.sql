@@ -25,3 +25,5 @@ create policy "SMAJ admins can delete equity allocation plans" on public.equity_
 create or replace function public.set_equity_allocation_plan_updated_at() returns trigger language plpgsql as $$ begin new.updated_at = now(); return new; end; $$;
 drop trigger if exists equity_allocation_plans_updated_at on public.equity_allocation_plans;
 create trigger equity_allocation_plans_updated_at before update on public.equity_allocation_plans for each row execute function public.set_equity_allocation_plan_updated_at();
+-- Expose CRUD only to authenticated sessions; RLS below restricts this to SMAJ admins.
+grant select, insert, update, delete on table public.equity_allocation_plans to authenticated;
