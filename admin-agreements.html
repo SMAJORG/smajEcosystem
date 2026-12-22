@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico"><title>Agreements | SMAJ Ecosystem Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/admin.css"><link rel="stylesheet" href="/assets/css/admin-agreements.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/boxicons@latest/css/boxicons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js" defer></script>
+</head>
+<body class="admin-body" data-admin-page="agreements">
+<header class="admin-topbar"><div class="admin-topbar-left">
+<a href="/admin.html" class="admin-brand"><img src="/assets/images/smaj-logo-512.png" alt="SMAJ Ecosystem"><span>SMAJ Admin</span></a>
+<nav class="admin-sidebar" aria-label="Admin sections">
+<a class="admin-sidebar-link" href="/admin.html"><i class="bx bx-list-check"></i>Applications</a>
+<a class="admin-sidebar-link" href="/admin-news.html"><i class="bx bx-news"></i>Content</a>
+<a class="admin-sidebar-link" href="/admin-team.html"><i class="bx bx-group"></i>Team</a>
+<a class="admin-sidebar-link" href="/admin-collaborators.html"><i class="bx bx-buildings"></i>Collaborators</a>
+<a class="admin-sidebar-link active" href="/admin-agreements.html"><i class="bx bx-file"></i>Agreements</a>
+</nav></div><nav class="admin-actions"><a href="/" class="btn btn-outline">Website</a><button class="btn btn-primary" type="button" data-admin-logout>Logout</button></nav></header>
+<main class="admin-main agreement-main">
+<section class="admin-hero"><div><span class="application-kicker">Legal &amp; Governance</span><h1>New Agreement</h1><p>Prepare a complete agreement and export a branded PDF for review and execution.</p></div>
+<div class="admin-hero-actions"><button type="button" class="btn btn-outline" id="agreement-reset">Reset form</button><button type="button" class="btn btn-primary" id="agreement-pdf"><i class="bx bxs-file-pdf"></i> Download PDF</button></div></section>
+<div class="agreement-notice" id="agreement-status" role="status" aria-live="polite">Complete the fields, add signatures, then download the PDF. This form creates the PDF in your browser.</div>
+<form id="agreement-form" novalidate>
+<section class="agreement-panel"><div class="agreement-panel-heading"><span>01</span><div><h2>Agreement information</h2><p>Document identity and venture details</p></div></div>
+<div class="agreement-grid">
+<label>Agreement ID<input name="agreementId" value="SMAJ-AGR-2026-001" required></label>
+<label>Agreement type<select name="agreementType"><option>Project / Venture Share Agreement</option><option>Shareholders’ Agreement</option><option>Founder / Co-Founder Agreement</option><option>CEO / Executive Agreement</option><option>Strategic Partnership Agreement</option><option>Intellectual Property Agreement</option><option>Revenue / Profit Sharing Agreement</option><option>Other</option></select></label>
+<label>Parent legal entity<input name="parentEntity" value="SMAJ ECOSYSTEM LTD" required></label>
+<label>Venture / project name<input name="venture" placeholder="Enter venture or project name" required></label>
+<label>Venture legal entity (if registered)<input name="ventureEntity" placeholder="Full registered name or Not yet registered"></label>
+<label>Agreement status<select name="status"><option>Draft</option><option>Under Review</option><option>Approved</option><option>Signed</option><option>Archived</option></select></label>
+<label>Effective date<input name="effectiveDate" type="date"></label>
+<label>Agreement term<input name="term" placeholder="e.g. 2 years / until terminated"></label>
+</div></section>
+<section class="agreement-panel"><div class="agreement-panel-heading"><span>02</span><div><h2>Parties &amp; ownership structure</h2><p>Identify each legal party and the form of participation</p></div></div>
+<div class="agreement-grid">
+<label>Party A — legal name<input name="partyA" value="SMAJ ECOSYSTEM LTD" required></label>
+<label>Party A — authorised signatory<input name="signerA" value="Saleh Mala Ajimi"></label>
+<label>Party A — title<input name="titleA" value="Founder & CEO"></label>
+<label>Party B — legal name<input name="partyB" placeholder="Individual or registered legal entity" required></label>
+<label>Party B — representative<input name="signerB" placeholder="Full legal name"></label>
+<label>Party B — title<input name="titleB" placeholder="Role / title"></label>
+<label class="span-2">Venture ownership model<select name="ownershipModel"><option value="">Select structure</option><option>SMAJ majority-owned</option><option>Wholly owned by SMAJ</option><option>Joint venture</option><option>Minority investment</option><option>Independent partner venture</option><option>Contractual project participation only</option></select></label>
+<label class="span-2">Nature of interest<select name="interestType"><option>Project-level contractual participation</option><option>Shares in a named registered company</option><option>Profit share only</option><option>Revenue share only</option><option>Options / vesting rights</option><option>Other contractual rights</option></select></label>
+</div><p class="agreement-hint">Important: project participation is not automatically shares in SMAJ ECOSYSTEM LTD. Identify the actual issuing company and required corporate approvals if registered shares are intended.</p></section>
+<section class="agreement-panel"><div class="agreement-panel-heading"><span>03</span><div><h2>Share allocation &amp; commercial terms</h2><p>Percentages and financial terms must be agreed by the parties</p></div></div>
+<div class="agreement-grid">
+<label>SMAJ allocation (%)<input name="smajShare" type="number" min="0" max="100" step="0.01" placeholder="0.00"></label>
+<label>Party B allocation (%)<input name="partyBShare" type="number" min="0" max="100" step="0.01" placeholder="0.00"></label>
+<label>Other allocation / reserve (%)<input name="otherShare" type="number" min="0" max="100" step="0.01" placeholder="0.00"></label>
+<label>Total allocation (%)<input name="totalShare" readonly value="0.00"></label>
+<label class="span-2">Profit distribution<textarea name="profit" rows="2" placeholder="Define distributable profit, order of deductions and allocation."></textarea></label>
+<label class="span-2">Revenue share<textarea name="revenue" rows="2" placeholder="State rates, calculation basis, payment cycle and exclusions."></textarea></label>
+<label class="span-2">Vesting / milestones<textarea name="vesting" rows="2" placeholder="Define vesting schedule, milestones, evidence and consequences of non-delivery."></textarea></label>
+<label class="span-2">Capital, funding &amp; contributions<textarea name="contributions" rows="3" placeholder="Describe cash, assets, services, IP, resources and funding obligations for each party."></textarea></label>
+</div></section>
+<section class="agreement-panel"><div class="agreement-panel-heading"><span>04</span><div><h2>Governance, responsibilities &amp; intellectual property</h2><p>Authority, accountability, ownership and protection</p></div></div>
+<div class="agreement-grid">
+<label class="span-2">SMAJ responsibilities<textarea name="smajDuties" rows="3" placeholder="Group strategy, oversight, resources, brand permissions, approvals, etc."></textarea></label>
+<label class="span-2">Party B / venture leadership responsibilities<textarea name="partyBDuties" rows="3" placeholder="Delivery, operations, reporting, staffing, product execution, etc."></textarea></label>
+<label class="span-2">Management &amp; decision-making authority<textarea name="authority" rows="3" placeholder="Day-to-day authority, reporting lines, approval limits and reserved matters."></textarea></label>
+<label class="span-2">Intellectual property ownership<textarea name="ip" rows="3" placeholder="Specify background IP, newly created IP, assignment/licence, ownership evidence and permitted use."></textarea></label>
+<label class="span-2">Confidentiality, data &amp; security<textarea name="confidentiality" rows="3" placeholder="Confidentiality duties, access controls, data protection and incident notification."></textarea></label>
+<label class="span-2">Special conditions / additional clauses<textarea name="special" rows="3" placeholder="Any additional agreed conditions."></textarea></label>
+</div></section>
+<section class="agreement-panel"><div class="agreement-panel-heading"><span>05</span><div><h2>Duration, exit &amp; dispute resolution</h2><p>Termination, governing law and courts</p></div></div>
+<div class="agreement-grid">
+<label>Notice period<input name="notice" placeholder="e.g. 30 calendar days"></label>
+<label>Breach remedy period<input name="cure" placeholder="e.g. 14 calendar days"></label>
+<label class="span-2">Termination &amp; exit conditions<textarea name="exit" rows="3" placeholder="Material breach, insolvency, voluntary exit, buyout, handover, wind-down, etc."></textarea></label>
+<label class="span-2">Consequences of termination<textarea name="exitConsequences" rows="3" placeholder="Settlement, access revocation, return of property, IP licences and surviving clauses."></textarea></label>
+<label>Governing law — country<select name="governingCountry" id="governing-country" required><option value="">Select a country</option></select></label>
+<label>State / province / emirate (if applicable)<input name="region" placeholder="Subnational jurisdiction"></label>
+<label class="span-2">Courts / jurisdiction<textarea name="courts" rows="2" placeholder="Name the competent courts, venue and whether jurisdiction is exclusive."></textarea></label>
+<label>Dispute resolution<select name="dispute"><option>Good-faith negotiation, then courts</option><option>Negotiation, then mediation, then courts</option><option>Arbitration</option><option>Other agreed process</option></select></label>
+<label>Arbitration seat / rules (if applicable)<input name="arbitration" placeholder="Seat, rules, institution and language"></label>
+<label class="span-2">Governing law / jurisdiction notes<textarea name="lawNotes" rows="2" placeholder="Clarify applicable law, mandatory rules and forum selection."></textarea></label>
+</div><p class="agreement-hint">Choose any country from the dropdown. Country selection alone may not determine the correct court or subnational venue. Obtain local legal review before signing.</p></section>
+<section class="agreement-panel"><div class="agreement-panel-heading"><span>06</span><div><h2>Signatures &amp; execution</h2><p>Draw a signature or upload a signature image for each signatory</p></div></div>
+<div class="signature-grid">
+<div class="signature-card"><h3>Party A — SMAJ ECOSYSTEM LTD</h3><label>Printed name<input name="printA" value="Saleh Mala Ajimi"></label><label>Position<input name="positionA" value="Founder & CEO"></label><div class="signature-pad"><canvas id="signature-a" aria-label="Draw Party A signature"></canvas><span>Draw signature above</span></div><div class="signature-tools"><button type="button" class="btn btn-outline" data-clear="signature-a">Clear</button><label class="upload-signature">Upload signature<input type="file" accept="image/png,image/jpeg,image/webp" data-signature-upload="signature-a"></label></div><label>Date<input name="dateA" type="date"></label></div>
+<div class="signature-card"><h3>Party B — Venture partner</h3><label>Printed name<input name="printB" placeholder="Full legal name"></label><label>Position<input name="positionB" placeholder="Position / title"></label><div class="signature-pad"><canvas id="signature-b" aria-label="Draw Party B signature"></canvas><span>Draw signature above</span></div><div class="signature-tools"><button type="button" class="btn btn-outline" data-clear="signature-b">Clear</button><label class="upload-signature">Upload signature<input type="file" accept="image/png,image/jpeg,image/webp" data-signature-upload="signature-b"></label></div><label>Date<input name="dateB" type="date"></label></div>
+<div class="signature-card"><h3>Witness — Party A</h3><label>Printed name<input name="witnessA" placeholder="Full legal name"></label><div class="signature-pad"><canvas id="signature-wa" aria-label="Draw witness A signature"></canvas><span>Draw signature above</span></div><div class="signature-tools"><button type="button" class="btn btn-outline" data-clear="signature-wa">Clear</button><label class="upload-signature">Upload signature<input type="file" accept="image/png,image/jpeg,image/webp" data-signature-upload="signature-wa"></label></div><label>Date<input name="dateWA" type="date"></label></div>
+<div class="signature-card"><h3>Witness — Party B</h3><label>Printed name<input name="witnessB" placeholder="Full legal name"></label><div class="signature-pad"><canvas id="signature-wb" aria-label="Draw witness B signature"></canvas><span>Draw signature above</span></div><div class="signature-tools"><button type="button" class="btn btn-outline" data-clear="signature-wb">Clear</button><label class="upload-signature">Upload signature<input type="file" accept="image/png,image/jpeg,image/webp" data-signature-upload="signature-wb"></label></div><label>Date<input name="dateWB" type="date"></label></div>
+</div><p class="agreement-hint">The signature images are embedded into the downloaded PDF. This browser-side tool does not provide identity verification, qualified electronic signatures, witness verification or legally compliant e-signature audit trails.</p>
+</section>
+<section class="agreement-panel"><div class="agreement-panel-heading"><span>07</span><div><h2>Schedules &amp; attachments</h2><p>Record the schedules forming part of the agreement</p></div></div>
+<div class="agreement-grid">
+<label class="span-2">Schedule A — ownership / participation details<textarea name="scheduleA" rows="2" placeholder="Attach or describe final allocation table and vesting schedule."></textarea></label>
+<label class="span-2">Schedule B — contributions / budget<textarea name="scheduleB" rows="2" placeholder="Attach approved budget and contribution evidence."></textarea></label>
+<label class="span-2">Schedule C — background IP / licences<textarea name="scheduleC" rows="2" placeholder="List pre-existing IP, owner and licence terms."></textarea></label>
+<label class="span-2">Schedule D — reserved matters / authority<textarea name="scheduleD" rows="2" placeholder="Attach decision matrix and delegated authority limits."></textarea></label>
+<label class="span-2">Schedule E — company records / resolutions<textarea name="scheduleE" rows="2" placeholder="List corporate approvals, registration evidence and statutory documents."></textarea></label>
+</div></section>
+<div class="agreement-bottom-actions"><button type="button" class="btn btn-outline" id="agreement-reset-bottom">Reset form</button><button type="button" class="btn btn-primary" id="agreement-pdf-bottom"><i class="bx bxs-file-pdf"></i> Generate &amp; Download Agreement PDF</button></div>
+</form></main>
+<script src="/assets/js/env.js"></script><script type="module" src="/assets/js/admin-agreements.js"></script>
+</body></html>
