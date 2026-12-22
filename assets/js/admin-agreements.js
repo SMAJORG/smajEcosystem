@@ -91,13 +91,14 @@ function applyDocumentScope(){
  const lock=(name,yes)=>{const el=form.elements[name];if(el)el.readOnly=!!yes;};
  if(internal){
   if(!fieldValue("agreementType"))set("agreementType","Project / Venture Share Agreement");
+  set("witnessA","Alhaji Ali Mala");
   set("parentEntity","SMAJ ECOSYSTEM LTD");set("partyA","SMAJ ECOSYSTEM LTD");set("signerA","Saleh Mala Ajimi");set("titleA","Founder & CEO");set("printA","Saleh Mala Ajimi");set("positionA","Founder & CEO");
   set("effectiveDate",localDateValue());
   const app=fieldValue("venture");set("partyB",app?"SMAJ Ecosystem — "+app:"");
   lock("parentEntity",true);lock("partyA",true);lock("signerA",true);lock("titleA",true);lock("printA",true);lock("positionA",true);lock("effectiveDate",true);
   form.elements.partyB.placeholder="Automatically follows the application / project name";
  }else{
-  ["parentEntity","partyA","signerA","titleA","printA","positionA","partyB","signerB","titleB","effectiveDate"].forEach(n=>set(n,""));
+  ["parentEntity","partyA","signerA","titleA","printA","positionA","partyB","signerB","titleB","effectiveDate","witnessA"].forEach(n=>set(n,""));
   form.elements.agreementType.value="";
   ["parentEntity","partyA","signerA","titleA","printA","positionA","effectiveDate"].forEach(n=>lock(n,false));
   form.elements.parentEntity.placeholder="Enter the actual legal entity";form.elements.partyA.placeholder="Partner / issuing legal entity";form.elements.partyB.placeholder="Partner or counterparty legal name";
@@ -171,7 +172,7 @@ async function generatePDF(){
   const generatedAt=new Date();
   data.agreementId=makeAgreementId();data.generatedAt=generatedAt.toLocaleString(undefined,{dateStyle:"long",timeStyle:"short"});
   if(data.documentScope==="partner"){data.printB=data.signerB||data.printB;data.positionB=data.titleB||data.positionB;}
-  if(data.documentScope==="internal"){data.parentEntity="SMAJ ECOSYSTEM LTD";data.partyA="SMAJ ECOSYSTEM LTD";data.signerA="Saleh Mala Ajimi";data.titleA="Founder & CEO";data.printA="Saleh Mala Ajimi";data.positionA="Founder & CEO";data.effectiveDate=data.effectiveDate||localDateValue();data.partyB="SMAJ Ecosystem — "+data.venture;}
+  if(data.documentScope==="internal"){data.witnessA="Alhaji Ali Mala";data.parentEntity="SMAJ ECOSYSTEM LTD";data.partyA="SMAJ ECOSYSTEM LTD";data.signerA="Saleh Mala Ajimi";data.titleA="Founder & CEO";data.printA="Saleh Mala Ajimi";data.positionA="Founder & CEO";data.effectiveDate=data.effectiveDate||localDateValue();data.partyB="SMAJ Ecosystem — "+data.venture;}
   ["dateA","dateB","dateWA","dateWB"].forEach((name,index)=>{const sig=[data.signatures.a,data.signatures.b,data.signatures.wa,data.signatures.wb][index];if(sig&&!data[name])data[name]=localDateValue();});
   const total=Number(data.smajShare||0)+Number(data.partyBShare||0)+Number(data.otherShare||0);
   if(total>100.0001){setStatus("Ownership allocation exceeds 100%. Correct the percentages before exporting.","error");return;}
