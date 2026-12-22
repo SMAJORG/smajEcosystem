@@ -59,6 +59,7 @@ function applyDocumentScope(){
   form.elements.partyB.placeholder="Automatically follows the application / project name";
  }else{
   ["parentEntity","partyA","signerA","titleA","printA","positionA","partyB","signerB","titleB","effectiveDate"].forEach(n=>set(n,""));
+  form.elements.agreementType.value="";
   ["parentEntity","partyA","signerA","titleA","printA","positionA","effectiveDate"].forEach(n=>lock(n,false));
   form.elements.parentEntity.placeholder="Enter the actual legal entity";form.elements.partyA.placeholder="Partner / issuing legal entity";form.elements.partyB.placeholder="Partner or counterparty legal name";
  }
@@ -138,10 +139,11 @@ async function generatePDF(){
     const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
     const pageW=210,pageH=297,margin=17,contentW=pageW-margin*2;
     const navy=[16,24,39],red=[225,29,46],teal=[20,184,166],ink=[31,41,55],muted=[102,112,133],pale=[246,247,249];
-    let page=0,y=0;
+    let page=0,y=0,logoData=null,watermarkData=null;
     const text=(value)=>String(value??"").trim()||"—";
     const addHeader=(section,title,subtitle="")=>{
       if(page>0)pdf.addPage();page++;
+      if(watermarkData){pdf.addImage(watermarkData,"PNG",pageW/2-43,pageH/2-43,86,86,undefined,"FAST");}
       pdf.setFillColor(...navy);pdf.rect(0,0,pageW,26,"F");
       pdf.setTextColor(255,255,255);pdf.setFont("helvetica","bold");pdf.setFontSize(10);pdf.text("SMAJ ECOSYSTEM",margin,11);
       pdf.setFont("helvetica","normal");pdf.setFontSize(7);pdf.setTextColor(225,225,235);pdf.text("CONNECT  •  EMPOWER  •  GROW",pageW-margin,11,{align:"right"});
@@ -157,7 +159,7 @@ async function generatePDF(){
     const paragraph=(label,value)=>{const v=text(value);pdf.setFont("helvetica","normal");pdf.setFontSize(8);const lines=pdf.splitTextToSize(v,contentW);const h=6+lines.length*4;ensure(h+2);pdf.setFont("helvetica","bold");pdf.setFontSize(8);pdf.setTextColor(...ink);pdf.text(label,margin,y);y+=4;pdf.setFont("helvetica","normal");pdf.setTextColor(...ink);pdf.text(lines,margin,y);y+=lines.length*4+4;};
     // Cover
     pdf.setFillColor(...navy);pdf.rect(0,0,pageW,pageH,"F");pdf.setFillColor(...red);pdf.circle(192,26,36,"F");pdf.setFillColor(35,47,67);pdf.circle(192,26,26,"F");
-    try{const logo=await loadImage("/assets/images/smaj-logo-512.png");const logoData=await imageToPngData(logo);pdf.addImage(logoData,"PNG",margin,23,28,28,undefined,"FAST");}catch(e){pdf.setTextColor(255,255,255);pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.text("SMAJ ECOSYSTEM",margin,35);}
+    try{const logo=await loadImage("/assets/images/smaj-logo-512.png");logoData=await imageToPngData(logo);watermarkData=await imageToPngData(logo,0.055);pdf.addImage(logoData,"PNG",margin,23,28,28,undefined,"FAST");}catch(e){pdf.setTextColor(255,255,255);pdf.setFont("helvetica","bold");pdf.setFontSize(13);pdf.text("SMAJ ECOSYSTEM",margin,35);}
     pdf.setTextColor(255,255,255);pdf.setFont("helvetica","normal");pdf.setFontSize(8);pdf.text("CONNECT  •  EMPOWER  •  GROW",margin,57);
     pdf.setFillColor(...teal);pdf.rect(margin,73,24,1.4,"F");
     pdf.setFont("helvetica","bold");pdf.setFontSize(23);const docTitle=text(data.agreementType).toUpperCase();const titleLines=pdf.splitTextToSize(docTitle,contentW);pdf.text(titleLines,margin,100);
@@ -214,4 +216,4 @@ async function generatePDF(){
   finally{button.disabled=false;}
 }
 function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});}
-function imageToPngData(img){const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext("2d").drawImage(img,0,0);return canvas.toDataURL("image/png");}
+function imageToPngData(img,opacity=1){const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext("2d");ctx.globalAlpha=opacity;ctx.drawImage(img,0,0);return canvas.toDataURL("image/png");}
