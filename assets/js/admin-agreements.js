@@ -124,7 +124,7 @@ async function generatePDF(){
       if(subtitle){pdf.setTextColor(...muted);pdf.setFontSize(8);pdf.setFont("helvetica","normal");pdf.text(subtitle,margin,45);}
       y=55;
     };
-    const footer=()=>{pdf.setDrawColor(225,29,46);pdf.setLineWidth(.35);pdf.line(margin,pageH-15,pageW-margin,pageH-15);pdf.setFont("helvetica","normal");pdf.setFontSize(6.5);pdf.setTextColor(...muted);pdf.text(data.agreementId||"SMAJ AGREEMENT",margin,pageH-10);pdf.text("CONFIDENTIAL • REVIEW BEFORE EXECUTION",pageW/2,pageH-10,{align:"center"});pdf.text("PAGE "+page,pageW-margin,pageH-10,{align:"right"});};
+    const footer=()=>{pdf.setDrawColor(225,29,46);pdf.setLineWidth(.35);pdf.line(margin,pageH-15,pageW-margin,pageH-15);pdf.setFont("helvetica","normal");pdf.setFontSize(6.5);pdf.setTextColor(...muted);pdf.text(data.agreementId||"SMAJ AGREEMENT",margin,pageH-10);pdf.text("CONFIDENTIAL • REVIEW BEFORE EXECUTION",pageW/2,pageH-10,{align:"center"});pdf.text("PAGE "+pdf.internal.getCurrentPageInfo().pageNumber,pageW-margin,pageH-10,{align:"right"});};
     const ensure=(height)=>{if(y+height>pageH-23){footer();addHeader("Continuation","Agreement details");}};
     const heading=(label)=>{ensure(13);pdf.setFont("helvetica","bold");pdf.setFontSize(9);pdf.setTextColor(...red);pdf.text(label.toUpperCase(),margin,y);y+=6;};
     const line=(label,value)=>{const v=text(value);pdf.setFont("helvetica","bold");pdf.setFontSize(7.5);pdf.setTextColor(...muted);const lab=label+": ";const labW=pdf.getTextWidth(lab);const lines=pdf.splitTextToSize(v,contentW-labW-2);const h=Math.max(5,lines.length*4);ensure(h+2);pdf.setFont("helvetica","bold");pdf.setTextColor(...ink);pdf.text(lab,margin,y);pdf.setFont("helvetica","normal");pdf.text(lines,margin+labW,y);y+=h+2;};
@@ -145,6 +145,7 @@ async function generatePDF(){
     pdf.setFontSize(7);pdf.setTextColor(220,228,238);pdf.text("CONFIDENTIAL DOCUMENT • PREPARED FOR REVIEW",margin,269);
     pdf.text("This PDF reflects information entered by the parties. Obtain legal review before signing.",margin,275);
     footer();
+    pdf.addPage();
 
     addHeader("01 / Parties","Parties & venture structure","Agreement identity, legal parties and the form of participation");
     heading("Agreement particulars");line("Agreement ID",data.agreementId);line("Agreement type",data.agreementType);line("Status",data.status);line("Effective date",data.effectiveDate);line("Term",data.term);line("Parent entity",data.parentEntity);line("Venture / project",data.venture);line("Venture legal entity",data.ventureEntity);
