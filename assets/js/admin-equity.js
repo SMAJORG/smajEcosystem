@@ -72,11 +72,14 @@ async function downloadAllocationPDF(){
   const sy=metaY+2*(ch+gap)+5,sw=(CW-8)/3;
   [["TOTAL ALLOCATED",fmt(t)],["UNALLOCATED",fmt(reserve)],["VALIDATION",t<=100.0001?"Within 100% limit":"Over-allocated"]].forEach((v,i)=>{const x=M+i*(sw+4);rounded(x,sy,sw,22,i===2?(t<=100.0001?[236,253,245]:[254,242,242]):pale);pdf.setFont("helvetica","normal");pdf.setFontSize(6);pdf.setTextColor(...muted);pdf.text(v[0],x+4,sy+7);pdf.setFont("helvetica","bold");pdf.setFontSize(i===2?7.5:12);pdf.setTextColor(...(i===2?(t<=100.0001?green:[185,28,28]):navy));pdf.text(v[1],x+4,sy+16);});
   let y=sy+31;section("Ownership distribution",y);y+=9;
-  // The donut is rendered as an actual coloured vector graphic from the saved allocation percentages.
-  let angle=-Math.PI/2;const cx=M+30,cy=y+27,r=24,inner=14;
-  holders.forEach((h,i)=>{const value=Math.max(0,Number(h.percent)||0);if(!value)return;const next=angle+value/100*Math.PI*2;pdf.setFillColor(...hexRgb(colors[i%colors.length]));pdf.moveTo(cx,cy);pdf.arc(cx,cy,r,angle*180/Math.PI,next*180/Math.PI);pdf.lineTo(cx+inner*Math.cos(next),cy+inner*Math.sin(next));pdf.arc(cx,cy,inner,next*180/Math.PI,angle*180/Math.PI,true);pdf.close();pdf.fill();angle=next;});
-  if(reserve>0){const next=angle+reserve/100*Math.PI*2;pdf.setFillColor(226,232,240);pdf.moveTo(cx,cy);pdf.arc(cx,cy,r,angle*180/Math.PI,next*180/Math.PI);pdf.lineTo(cx+inner*Math.cos(next),cy+inner*Math.sin(next));pdf.arc(cx,cy,inner,next*180/Math.PI,angle*180/Math.PI,true);pdf.close();pdf.fill();}
-  pdf.setFont("helvetica","bold");pdf.setFontSize(8);pdf.setTextColor(...navy);pdf.text(fmt(t),cx,cy+1,{align:"center"});pdf.setFont("helvetica","normal");pdf.setFontSize(5);pdf.setTextColor(...muted);pdf.text("ALLOCATED",cx,cy+5,{align:"center"});
+  // Render the real allocation donut to a canvas, then embed it as a high-resolution PDF graphic.
+  const chartCanvas=document.createElement("canvas");chartCanvas.width=720;chartCanvas.height=720;
+  const chartCtx=chartCanvas.getContext("2d");const chartCx=360,chartCy=360,outerR=300,innerR=174;
+  let chartAngle=-Math.PI/2;
+  holders.forEach((holder,index)=>{const value=Math.max(0,Number(holder.percent)||0);if(!value)return;const next=chartAngle+value/100*Math.PI*2;chartCtx.beginPath();chartCtx.arc(chartCx,chartCy,outerR,chartAngle,next,false);chartCtx.arc(chartCx,chartCy,innerR,next,chartAngle,true);chartCtx.closePath();chartCtx.fillStyle=colors[index%colors.length];chartCtx.fill();chartAngle=next;});
+  if(reserve>0){const next=chartAngle+reserve/100*Math.PI*2;chartCtx.beginPath();chartCtx.arc(chartCx,chartCy,outerR,chartAngle,next,false);chartCtx.arc(chartCx,chartCy,innerR,next,chartAngle,true);chartCtx.closePath();chartCtx.fillStyle="#e2e8f0";chartCtx.fill();}
+  chartCtx.textAlign="center";chartCtx.textBaseline="middle";chartCtx.fillStyle="#101b2d";chartCtx.font="bold 66px Arial";chartCtx.fillText(fmt(t),chartCx,chartCy-12);chartCtx.fillStyle="#667085";chartCtx.font="28px Arial";chartCtx.fillText("ALLOCATED",chartCx,chartCy+48);
+  const chartImage=chartCanvas.toDataURL("image/png");pdf.addImage(chartImage,"PNG",M+4,y+1,52,52,undefined,"FAST");
   const lx=M+64;let ly=y+5;
   holders.forEach((h,i)=>{pdf.setFillColor(...hexRgb(colors[i%colors.length]));pdf.roundedRect(lx,ly-2,3,3,0.7,0.7,"F");pdf.setFont("helvetica","normal");pdf.setFontSize(7);pdf.setTextColor(...ink);pdf.text(pdf.splitTextToSize(String(h.name||"Unnamed allocation")+"  |  "+String(h.kind||"Other equity"),CW-92).slice(0,1),lx+6,ly);pdf.setFont("helvetica","bold");pdf.text(fmt(h.percent),W-M,ly,{align:"right"});ly+=7;}
   );
