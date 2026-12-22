@@ -68,6 +68,17 @@ function renderProfile(container, member) {
         portrait.append(icon);
     }
 
+    if (member.slug === "saleh-mala-ajimi") {
+        const portfolioLink = document.createElement("a");
+        portfolioLink.className = "btn btn-primary team-profile-portfolio-link";
+        portfolioLink.href = "https://devsmaj.github.io/devsmaj/";
+        portfolioLink.target = "_blank";
+        portfolioLink.rel = "noopener noreferrer";
+        portfolioLink.textContent = "View Full Portfolio";
+        portfolioLink.setAttribute("aria-label", "View Saleh Mala Ajimi's full portfolio");
+        portrait.append(portfolioLink);
+    }
+
     const content = document.createElement("div");
     content.className = "team-profile-details";
     const eyebrow = document.createElement("span");
@@ -98,17 +109,6 @@ function renderProfile(container, member) {
 
     const socials = createSocialLinks(member);
     if (socials.childElementCount) content.append(socials);
-
-    if (member.slug === "saleh-mala-ajimi") {
-        const portfolioLink = document.createElement("a");
-        portfolioLink.className = "btn btn-primary team-profile-portfolio-link";
-        portfolioLink.href = "https://devsmaj.github.io/devsmaj/";
-        portfolioLink.target = "_blank";
-        portfolioLink.rel = "noopener noreferrer";
-        portfolioLink.textContent = "View Full Portfolio";
-        portfolioLink.setAttribute("aria-label", "View Saleh Mala Ajimi's full portfolio");
-        content.append(portfolioLink);
-    }
 
     container.append(portrait, content);
 }
