@@ -103,3 +103,12 @@
  .admin-nav-backdrop.is-visible{display:block!important;position:fixed!important;inset:68px 0 0!important;z-index:125!important;width:100%!important;height:auto!important;border:0!important;background:rgba(15,23,42,.48)!important}
  .admin-main,.admin-body.admin-sidebar-collapsed .admin-main{width:100%!important;margin:0!important;padding:22px 14px 52px!important}
 }
+
+
+/* Coming-soon navigation entries are informative, not duplicate page links. */
+.admin-sidebar .admin-sidebar-coming{cursor:default!important;opacity:.78!important;pointer-events:none!important;gap:8px!important}
+.admin-sidebar .admin-sidebar-coming>span{flex:1 1 auto!important;min-width:0!important}
+.admin-sidebar .admin-sidebar-coming .admin-coming-tag{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin-left:auto!important;padding:3px 5px!important;border:1px solid rgba(148,163,184,.24)!important;border-radius:4px!important;background:rgba(148,163,184,.10)!important;color:#9BAABD!important;font-size:8px!important;font-weight:800!important;letter-spacing:.55px!important;line-height:1!important;white-space:nowrap!important}
+.admin-sidebar .admin-sidebar-coming:hover{background:transparent!important;color:inherit!important}
+.admin-body.admin-sidebar-collapsed .admin-sidebar .admin-sidebar-coming .admin-coming-tag{display:none!important}
+@media(max-width:700px){.admin-sidebar .admin-sidebar-coming .admin-coming-tag{font-size:8px!important}}
