@@ -53,3 +53,19 @@
  .admin-hero h1{font-size:29px!important}
 }
 @media(max-width:380px){.admin-brand span{font-size:10px!important}.admin-brand img{width:34px!important;height:34px!important}.admin-menu-toggle{padding:7px 8px!important}.admin-actions .btn{padding:6px 7px!important;font-size:10px!important}}
+
+
+/* Final unified sidebar layout: one ordered vertical navigation column. */
+.admin-sidebar{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:5px!important;padding:18px 12px 28px!important;overflow-x:hidden!important;overflow-y:auto!important}
+.admin-sidebar:before{content:none!important;display:none!important}
+.admin-sidebar-divider{display:none!important;height:0!important;margin:0!important;padding:0!important}
+.admin-sidebar>.admin-menu-toggle{position:relative!important;inset:auto!important;display:inline-flex!important;align-self:flex-start!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;margin:0 0 10px 0!important;padding:6px!important}
+.admin-sidebar>.admin-sidebar-link{position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto!important;flex-shrink:0!important;align-self:stretch!important;width:100%!important;min-width:0!important;min-height:44px!important;box-sizing:border-box!important;order:0!important;float:none!important;transform:none!important;justify-content:flex-start!important}
+.admin-sidebar>.admin-sidebar-link span{width:auto!important;max-width:none!important;white-space:nowrap!important}
+.admin-body.admin-sidebar-collapsed .admin-sidebar:before{display:none!important}
+.admin-body.admin-sidebar-collapsed .admin-sidebar>.admin-menu-toggle{align-self:center!important;margin:0 0 10px!important}
+@media(max-width:700px){
+ .admin-sidebar{padding:18px 12px 28px!important}
+ .admin-sidebar>.admin-menu-toggle{align-self:flex-start!important;margin-bottom:10px!important}
+ .admin-sidebar>.admin-sidebar-link{width:100%!important;min-height:44px!important;justify-content:flex-start!important}
+}
