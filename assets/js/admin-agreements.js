@@ -36,29 +36,204 @@ function populateCountries() {
   COUNTRY_LIST.forEach(country => { const option = document.createElement("option"); option.value = country; option.textContent = country; select.append(option); });
 }
 const CLAUSE_FIELDS = {
- profit:"Profit distribution and payment waterfall", revenue:"Revenue share calculation and payment", vesting:"Vesting, milestones and performance", contributions:"Capital, funding and contributions",
- smajDuties:"SMAJ responsibilities and support", partyBDuties:"Party B responsibilities and delivery", authority:"Management authority and reserved decisions", ip:"Intellectual property ownership and licences", confidentiality:"Confidentiality, data and security", special:"Special conditions and additional agreed terms",
- exit:"Termination and exit conditions", exitConsequences:"Consequences of termination and handover", courts:"Courts, venue and jurisdiction", lawNotes:"Governing law and jurisdiction notes",
- scheduleA:"Schedule A — ownership and participation", scheduleB:"Schedule B — contributions and budget", scheduleC:"Schedule C — background intellectual property and licences", scheduleD:"Schedule D — reserved matters and authority", scheduleE:"Schedule E — company records and resolutions"
+ profit:"Profit distribution", revenue:"Revenue share", vesting:"Vesting and milestones", contributions:"Capital, funding and contributions",
+ smajDuties:"SMAJ responsibilities", partyBDuties:"Party B responsibilities and deliverables", authority:"Governance and decision-making authority", ip:"Intellectual property ownership and licences", confidentiality:"Confidentiality, data and security", special:"Special conditions",
+ exit:"Termination and exit conditions", exitConsequences:"Exit consequences and handover", courts:"Court jurisdiction and venue", lawNotes:"Governing law notes",
+ scheduleA:"Schedule A — ownership and participation", scheduleB:"Schedule B — contributions and budget", scheduleC:"Schedule C — background IP and licences", scheduleD:"Schedule D — reserved matters and authority", scheduleE:"Schedule E — company records and resolutions"
 };
-const CLAUSE_OPTIONS = [
- {label:"Balanced standard clause",build:t=>"The parties shall act reasonably and in good faith in relation to "+t.toLowerCase()+". Each party shall perform its agreed obligations, provide information reasonably required by the other party, keep appropriate records and promptly notify the other party of any material issue. Any material change must be agreed in writing by authorised representatives of both parties."},
- {label:"Enhanced protection and controls",build:t=>"The parties shall maintain appropriate controls and records for "+t.toLowerCase()+". No party may materially vary, waive, transfer or commit the other party in relation to this matter without prior written approval from the authorised representative(s) specified in this agreement. Each party shall promptly disclose any conflict, breach, loss or material risk and take reasonable steps to mitigate it. Rights and remedies under this clause are subject to applicable law."},
- {label:"Milestone and performance-based clause",build:t=>"The parties shall implement "+t.toLowerCase()+" against written deliverables, responsible owners and agreed target dates. Progress shall be reviewed at the agreed reporting intervals and supported by reasonable evidence. If a milestone is missed, the responsible party shall provide a corrective action plan within a reasonable period. Any adjustment to scope, timing, cost or allocation must be approved in writing by both parties before it takes effect."},
- {label:"Mutual obligations and cooperation",build:t=>"Each party shall cooperate in good faith on "+t.toLowerCase()+", provide timely information and decisions within its control, and avoid actions that materially obstruct the other party’s performance. Each party remains responsible for its own personnel, costs and legal compliance unless expressly agreed otherwise in writing. The parties shall meet or communicate promptly to resolve operational issues and record material decisions in writing."},
- {label:"Concise short-form clause",build:t=>"The parties shall comply with the agreed arrangements for "+t.toLowerCase()+", maintain accurate supporting records and promptly notify one another of material changes or issues. No amendment is effective unless made in writing and approved by authorised representatives of both parties."}
-];
+const PARTICIPANT_PROFILES = {
+ investor:{label:"Investor",focus:"capital deployed, investment protections, information rights and agreed financial return; no employment or management rights unless expressly granted"},
+ cofounder:{label:"Co-Founder",focus:"founder-level product and company-building duties, long-term commitment, vesting, governance and founder departure arrangements"},
+ developer:{label:"Developer",focus:"technical deliverables, code quality, documentation, security, milestones and assignment or licensing of project work"},
+ partner:{label:"Strategic Partner",focus:"the agreed commercial collaboration, reciprocal resources, referrals, service levels and boundaries between independent businesses"},
+ advisor:{label:"Advisor",focus:"defined advisory services, time commitment, recommendations, conflicts and separately agreed compensation"},
+ employee:{label:"Employee",focus:"the defined role, supervision, employment compensation, workplace obligations and mandatory employment protections"}
+};
+const CLAUSE_TEMPLATES = {
+ profit:[
+  "The parties shall calculate distributable profit from FAMIPAY or the named venture's recognised income for the relevant accounting period, less legitimate, documented and properly attributable operating costs. Revenue, accounting profit, cash available and distributable profit are not interchangeable.",
+  "Before any distribution, the venture shall account for payment-provider and banking charges, refunds, chargebacks, taxes, payroll and contractor costs, hosting, licences, customer support, compliance, marketing and other approved operating expenses. Related-party payments and exceptional expenses must be recorded and treated consistently.",
+  "The distributable balance shall be allocated only using the profit percentages expressly entered in this agreement or its signed schedule. Those percentages must total 100% of the amount designated for distribution; they do not, by themselves, create company shares, voting rights or ownership of the parent company.",
+  "The authorised management body may retain a reasonable reserve for working capital, regulatory obligations, product development, disputes, contingencies and planned expansion. The reserve policy, target and any release of excess reserves shall be recorded and must not be used to disguise or indefinitely defer an otherwise approved distribution.",
+  "Accounts shall be prepared for each distribution period and made available to the parties with a statement of the calculation. Subject to solvency, law, approval and available cash, approved distributions shall be paid on the agreed timetable; no distribution is promised for a period with no distributable profit."
+ ],
+ revenue:[
+  "Revenue share is a contractual payment calculated on the precisely defined revenue base stated in this agreement. The parties must select gross receipts or a clearly defined net-revenue measure and identify which FAMIPAY products, services, territories, channels and customer transactions are included.",
+  "The revenue base shall identify the treatment of VAT or similar taxes, refunds, reversals, chargebacks, discounts, promotional credits, payment-provider fees, foreign-exchange adjustments and amounts collected for third parties. No deduction may be made unless this agreement expressly permits it.",
+  "The agreed revenue-share rate for each recipient shall be recorded separately, together with the start date, eligible revenue streams, currency and any cap or minimum. A revenue-share entitlement is not a company share, dividend, partnership interest or right to control the venture unless separate signed documents expressly provide otherwise.",
+  "The venture shall produce a periodic statement showing eligible transactions, excluded amounts, adjustments, the calculation and the resulting payment. The statement shall be delivered monthly, with reasonable supporting records and a process for raising calculation questions within the agreed review period.",
+  "Undisputed amounts shall be paid within the agreed number of business days after the reporting period and reconciliation. The agreement shall state when the entitlement ends, how post-termination receipts are treated, how overpayments are corrected and how a material calculation dispute is resolved."
+ ],
+ vesting:[
+  "The agreement shall state exactly which interest is subject to vesting: issued company shares, options, contractual project participation or another defined right. Vesting does not issue shares automatically; any company equity remains subject to the issuer's constitutional documents, approvals, instrument terms and statutory records.",
+  "The vesting commencement date, total vesting period, cliff (if any), instalment frequency and percentage or number earned at each stage shall be recorded in Schedule A. No date, percentage or milestone shall be inferred where the parties have not agreed it.",
+  "Where vesting depends on milestones, each milestone shall describe an objective deliverable, acceptance criteria, responsible person, due date and evidence required. A reviewer must communicate acceptance or specific reasons for rejection within the agreed review period.",
+  "If a milestone is delayed, incomplete or disputed, the parties shall follow the agreed cure, extension and review process. Any change to scope, resources, deadlines or vesting must be documented in writing; informal discussions do not amend the vesting schedule.",
+  "On resignation, termination, incapacity or other departure, vested and unvested interests shall be treated under the express leaver provisions and applicable law. The agreement must distinguish cancellation of unvested rights from any lawful transfer, buyback or treatment of already-issued shares."
+ ],
+ contributions:[
+  "Each party's contribution shall be itemised in Schedule B, identifying whether it is cash, equipment, services, staff time, technology, licences, facilities, customer access or another resource. Each item shall include its provider, description, agreed value where relevant and delivery date.",
+  "Cash contributions shall state amount, currency, due date, recipient account and whether the payment is equity subscription, loan, reimbursable expense or non-refundable project funding. These categories have different legal and accounting consequences and must not be treated as interchangeable.",
+  "Non-cash contributions shall state the scope, condition, ownership, permitted use and any valuation method. A promise to provide services or introductions is not automatically a cash investment or a transfer of intellectual property.",
+  "The parties shall agree whether further funding is optional, required pro rata, subject to a separate approval or available from third parties. No party is obliged to provide additional capital, guarantee debts or fund cost overruns unless it expressly accepts that obligation in writing.",
+  "Contributions shall be evidenced by receipts, transfer records, delivery notes, timesheets or acceptance records as appropriate. Any shortfall, late delivery, expense reimbursement or change in contribution value shall be handled through the agreed written change-control process."
+ ],
+ smajDuties:[
+  "SMAJ ECOSYSTEM LTD shall provide the parent-company support expressly listed in this agreement and shall not be treated as guaranteeing every operational, financial or regulatory outcome of the venture.",
+  "SMAJ's responsibilities may include ecosystem strategy, brand permissions, agreed oversight, introductions, access to approved shared services and coordination of parent-level approvals. Each service, resource and service level shall be described rather than assumed.",
+  "SMAJ shall appoint an authorised contact for notices, approvals and escalation. That contact may coordinate decisions but may not amend ownership, financial rights or reserved matters without the required corporate authority.",
+  "SMAJ shall communicate material decisions and known risks that directly affect its agreed obligations, while protecting confidential information and the interests of other ventures and stakeholders.",
+  "SMAJ's duties are limited to the scope, resources and timelines expressly accepted. Any additional staffing, funding, guarantees, regulatory sponsorship or operational commitment requires a separate written approval."
+ ],
+ partyBDuties:[
+  "Party B shall perform the specific role and deliverables stated in this agreement and its schedules, using reasonable skill, care and professional standards appropriate to that role.",
+  "Party B shall provide the agreed outputs, milestones, documentation and handover materials by the stated dates. Deliverables shall be assessed against written acceptance criteria, not an undefined expectation of general contribution.",
+  "Party B shall keep accurate progress, expense, access and work records relevant to the engagement and provide reports at the agreed frequency. Material delays, dependencies, security incidents or conflicts shall be raised promptly.",
+  "Party B shall comply with applicable law, approved policies, confidentiality requirements, data-security controls and reasonable instructions within the scope of the engagement. Party B shall not make commitments on behalf of SMAJ or the venture without written authority.",
+  "If Party B cannot perform an obligation, the parties shall use the agreed notice and remedy process. Changes to role, scope, deadlines, compensation or allocation require written approval and shall not be assumed from additional work alone."
+ ],
+ authority:[
+  "The parties shall identify who is responsible for routine operational decisions, financial approvals, hiring, vendor selection, product releases, customer commitments and external communications. Authority must be delegated expressly and within documented limits.",
+  "Reserved matters shall require prior written approval from the person, board or shareholders legally authorised to approve them. Examples may include issuing or transferring shares, borrowing, guarantees, material contracts, sale of assets, related-party transactions and changes to the venture's core business.",
+  "Project managers and contributors may act only within their assigned authority and approved budgets. No person may bind SMAJ ECOSYSTEM LTD, another group company or a separate venture merely by using its name or participating in project discussions.",
+  "The parties shall maintain decision records, approval evidence, meeting notes and a current delegation matrix. Conflicts of interest shall be disclosed before the affected decision is made and handled under the agreed approval process.",
+  "This agreement does not override mandatory company law, constitutional documents, board powers, shareholder rights or regulatory requirements. Where formal corporate approval is required, the parties shall obtain it separately and retain the relevant resolution or record."
+ ],
+ ip:[
+  "Each party shall identify its pre-existing intellectual property in Schedule C, including source code, libraries, designs, trademarks, documentation, inventions, data, domain names and third-party materials. Ownership remains with the existing owner unless a separate written assignment says otherwise.",
+  "The agreement shall specify ownership of new work created specifically for the venture, including code, architecture, interfaces, designs, content, documentation, inventions and improvements. Any assignment must identify the rights, territory, duration, consideration and formalities required by applicable law.",
+  "Where ownership is not transferred, the owner shall grant only the licence needed for the agreed project purpose, stating whether it is exclusive, transferable, sublicensable, royalty-free, limited by territory or time, and what happens when the agreement ends.",
+  "Each contributor shall disclose third-party and open-source components and comply with their licence terms. No party shall introduce material that it does not have the right to use, or grant rights that conflict with an existing employer, client, funder or other rights holder.",
+  "The parties shall keep provenance and contribution records, cooperate with reasonable protection and registration steps, and notify one another of suspected infringement. On exit, access, continued use, transition assistance and any surviving licence shall follow the express IP schedule."
+ ],
+ confidentiality:[
+  "Confidential information includes non-public commercial plans, financial information, source code, credentials, security designs, product roadmaps, customer and user information, supplier terms and information marked or reasonably understood to be confidential.",
+  "A receiving party shall use confidential information only to perform this agreement, restrict access to personnel who need it and are bound by appropriate duties, and protect it using safeguards proportionate to its sensitivity.",
+  "Confidentiality does not apply to information that the receiving party can demonstrate is public without breach, already lawfully known, independently developed without use of the confidential information or lawfully received from a third party without restriction.",
+  "Personal data shall be handled only for authorised purposes and in accordance with applicable data-protection law, documented instructions, retention limits and security requirements. A suspected breach or unauthorised access shall be reported promptly through the agreed incident channel.",
+  "On request or termination, confidential materials shall be returned or securely deleted where lawful, subject to legitimate archival and legal-retention requirements. Confidentiality obligations shall continue for the stated survival period or, for trade secrets, while they remain protected as such by law."
+ ],
+ special:[
+  "This clause shall contain only additional terms that are specific to the transaction and do not duplicate or contradict another clause. Each special condition shall identify the obligation, responsible party, trigger, deadline and consequence.",
+  "Any exclusivity, territory restriction, non-solicitation, service-level commitment, minimum performance target or commercial restriction must be stated narrowly, with its scope, duration and applicable exceptions.",
+  "Any condition precedent shall identify the event or approval that must occur before the relevant obligation becomes effective, the party responsible for satisfying it and the deadline or waiver process.",
+  "Special conditions shall not create an unapproved company share issue, personal guarantee, debt assumption, regulatory representation or transfer of intellectual property. Those matters require express terms and any separate legal approvals.",
+  "If a special condition conflicts with the main agreement, the parties shall state which provision prevails and why. No handwritten or informal change shall be effective unless properly approved and recorded by the parties."
+ ],
+ exit:[
+  "The agreement shall state its commencement date, fixed term or continuing duration and any renewal mechanism. A renewal shall identify whether it is automatic or requires written agreement and how notice of non-renewal must be given.",
+  "A party may terminate only on the grounds and by the procedure stated here, which may include mutual written agreement, material breach not remedied within the cure period, insolvency events where lawful, or another expressly agreed trigger.",
+  "A party seeking termination for breach shall give written notice describing the breach and the reasonable remedy required, except where immediate action is permitted by law or necessary to address serious security, fraud or safety risks.",
+  "Any voluntary exit right shall state the required notice, transition duties, treatment of ongoing work, customer obligations and any permitted transfer or buyout process. A party has no automatic right to force a purchase of its interest unless the agreement or law provides one.",
+  "Termination shall not remove accrued payment obligations, valid confidentiality duties, intellectual-property provisions, dispute procedures or other clauses intended to survive. Mandatory statutory rights and remedies remain unaffected."
+ ],
+ exitConsequences:[
+  "On expiry or termination, the parties shall prepare a closing statement of unpaid invoices, approved expenses, revenue-share amounts, distributable profits already declared and other accrued obligations. Contingent or disputed amounts shall be identified separately.",
+  "Each party shall return or securely delete the other party's property, records, confidential materials and credentials, subject to lawful retention. System access shall be revoked or transferred through a documented and secure handover.",
+  "The outgoing party shall deliver completed and in-progress work, current documentation, relevant source code and project records to the extent required by the agreed scope and applicable intellectual-property rights.",
+  "Vested shares, options, contractual participation and unvested awards shall each be handled under their own governing terms. No clause shall silently confiscate issued shares or override mandatory employment, company or insolvency law.",
+  "The parties shall cooperate on reasonable customer, supplier, regulatory and operational transition tasks for the agreed period and cost. Continuing licences, support, confidentiality, data deletion and dispute obligations shall be expressly identified."
+ ],
+ courts:[
+  "The parties shall identify the courts with subject-matter and territorial competence to hear disputes arising from this agreement, taking account of the legal identity and place of incorporation of each party.",
+  "The selected venue shall be stated precisely, including country and, where relevant, state, province, emirate or city. A general country selection alone may not identify the competent court.",
+  "The parties shall state whether the chosen court jurisdiction is exclusive or non-exclusive, subject always to mandatory jurisdiction rules and the rights of regulators, consumers, employees or other protected persons.",
+  "Nothing in this clause prevents an application for urgent interim or protective relief in a court that has lawful authority to grant it, where such relief is necessary to protect assets, confidential information or intellectual property.",
+  "The final clause must be checked by counsel in the selected jurisdiction for enforceability, service-of-process requirements, mandatory local rules and consistency with any arbitration agreement."
+ ],
+ lawNotes:[
+  "The governing-law provision shall name the legal system whose substantive law is intended to govern interpretation and contractual obligations, subject to its conflict-of-law rules and mandatory provisions.",
+  "The selected law must be appropriate to the parties, the issuing entity, the place of performance and any regulated activity. The parties shall not assume that SMAJ's operating location automatically determines the governing law.",
+  "Mandatory rules concerning companies, employment, tax, data protection, payment services, consumers, intellectual property and insolvency may apply despite a contractual choice of law.",
+  "Where the venture operates across borders, the parties shall identify any local registrations, licences, consumer rules, tax obligations and data-transfer restrictions requiring separate compliance advice.",
+  "Before execution, qualified counsel familiar with the chosen jurisdiction shall confirm the governing-law wording, corporate approvals, mandatory protections and consistency between this agreement and related documents."
+ ],
+ scheduleA:[
+  "This schedule shall identify the precise interest being recorded: company shares, options, contractual project participation or another defined right. It shall name the legal issuer or project and must not combine legally different instruments in one percentage table.",
+  "For company equity, record the issuer's full registered name, share class, number of shares, nominal value, consideration, resulting percentage on the stated capitalisation basis and any shareholder rights.",
+  "For project participation, record the project, allocation pool, each participant's percentage, calculation basis, scope of entitlement and whether the allocation affects profits, revenue, governance or only another defined benefit.",
+  "Any vesting, dilution, transfer restriction, option, reserve pool, leaver treatment or future issuance shall be set out with dates, formulas, approvals and examples sufficient to calculate the outcome.",
+  "The schedule shall be reconciled with corporate registers, cap tables, board and shareholder resolutions, subscription or transfer documents and any applicable statutory filing. A schedule alone does not complete a legal share issue."
+ ],
+ scheduleB:[
+  "List each cash contribution with the contributing party, amount, currency, payment date, destination, purpose and evidence. State clearly whether it is equity, debt, an expense advance or project funding.",
+  "List non-cash contributions separately, including equipment, services, personnel time, facilities, software, licences and commercial access. Identify the owner and any conditions on use.",
+  "Attach the approved venture budget with categories, assumptions, responsible approvers, forecast period and contingency. Identify which expenses require advance approval and which are within delegated limits.",
+  "State the process for expense claims, supporting receipts, reimbursement deadlines, disputed costs and treatment of overspend. No unapproved cost shall automatically become a contribution or debt of another party.",
+  "Record delivery and acceptance evidence for each contribution and update the schedule only through a dated written amendment approved by authorised representatives."
+ ],
+ scheduleC:[
+  "Identify each party's background intellectual property by item, owner, creation date or version, registration or repository reference and any existing third-party restrictions.",
+  "For each item used by the venture, specify the licence scope, permitted purpose, territory, duration, exclusivity, sublicensing, modification and any royalty or fee.",
+  "Identify newly created project materials and state whether they are assigned to a named legal entity or licensed for defined use. Include the signed assignment or licence where required.",
+  "List open-source, commercial, stock, API, font, dataset and other third-party components, including relevant licence terms, attribution duties and redistribution restrictions.",
+  "On termination, record which materials must be returned, deleted, transferred or may continue to be used, and identify any transition licence or support needed to keep the product operating lawfully."
+ ],
+ scheduleD:[
+  "List each reserved matter that requires prior approval, naming the approving body or role and any quorum, voting threshold or written-consent requirement.",
+  "Set financial approval limits for budgets, purchases, contracts, refunds, borrowing and commitments, with currency, aggregation rules and emergency exceptions.",
+  "Identify decisions reserved to the board, shareholders, parent company or venture management, while preserving statutory powers that cannot be reassigned by contract.",
+  "Describe conflict-of-interest declarations, abstention requirements, related-party transaction review and the record that must be kept for each approval.",
+  "Review this schedule when roles, ownership, budgets or legal structure change. Updates must be approved by the same or higher authority required for the affected decision."
+ ],
+ scheduleE:[
+  "List the registered legal entities relevant to the agreement, including exact legal names, registration numbers, registered offices and the jurisdiction of incorporation.",
+  "Attach or identify constitutional documents, current company extracts, shareholder or member registers and other records needed to verify the issuing entity and its authority.",
+  "List board, shareholder or member resolutions authorising the transaction, share issue or transfer, investment, signatory and any related-party arrangement.",
+  "Identify executed subscription, transfer, option, loan, IP assignment, licence or other supporting instruments and state their date and relationship to this agreement.",
+  "Maintain a dated index of attachments and confirm that each schedule referenced in the agreement is actually attached, complete and approved before execution."
+ ]
+};
+const PROFILE_GUIDANCE = {
+ investor:"Investor-specific application: distinguish subscribed capital, loan funding, valuation, information and inspection rights, dilution, preference or return terms, reserved matters and exit rights. Do not promise a guaranteed return.",
+ cofounder:"Co-founder-specific application: address founder commitment, role, founder vesting, deadlock, reserved decisions, founder departure and continuity of the venture. Do not treat project allocation as issued company equity.",
+ developer:"Developer-specific application: define technical scope, repositories, code review, acceptance tests, documentation, secure access, third-party dependencies, maintenance and source-code handover.",
+ partner:"Strategic-partner application: define each party's independent business, reciprocal contributions, territory, referrals, exclusivity if any, service levels, customer ownership and non-agency status.",
+ advisor:"Advisor-specific application: define advisory scope, meeting cadence, deliverables, conflicts, confidentiality, compensation and whether any option or equity is separately approved and vested.",
+ employee:"Employee-specific application: employment status, role, reporting, salary and benefits, working time, leave, workplace policies, statutory rights and lawful termination must be governed by a compliant employment document."
+};
+function buildClause(name, profile, style) {
+ const paragraphs=CLAUSE_TEMPLATES[name];
+ if(!paragraphs)return "";
+ const p=PARTICIPANT_PROFILES[profile]||PARTICIPANT_PROFILES.partner;
+ const guidance=PROFILE_GUIDANCE[profile]||PROFILE_GUIDANCE.partner;
+ let items=paragraphs.slice();
+ if(style==="enhanced"){
+  items[0]+=" The parties shall retain contemporaneous records supporting compliance and shall not rely on an informal representation to vary this clause.";
+  items[4]+=" Any remedy remains subject to applicable law and the express limitations elsewhere in this agreement.";
+ }else if(style==="performance"){
+  items[1]+=" The responsible party, evidence, acceptance process and review date shall be recorded in the relevant schedule.";
+  items[3]+=" Missed targets shall be addressed through written notice, a proportionate corrective plan and an agreed review date.";
+ }else if(style==="mutual"){
+  items[0]+=" Each party shall provide reasonable cooperation and timely information within its control.";
+  items[3]+=" The parties shall meet promptly and record any agreed adjustment in writing.";
+ }
+ items[0]+=" "+p.label+" profile: "+guidance;
+ items[4]+=" The arrangement shall be applied consistently with the participant's agreed role: "+p.focus+".";
+ return items.map((paragraph,index)=>(index+1)+". "+paragraph).join("\n\n");
+}
 function installClauseDropdowns(){
+ const profileSelect=form.elements.participantProfile;
+ const profile=()=>profileSelect?.value||"partner";
  Object.entries(CLAUSE_FIELDS).forEach(([name,topic])=>{
   const field=form.elements[name];if(!field||field.dataset.clausePicker==="ready")return;field.dataset.clausePicker="ready";
   const label=field.closest("label");if(!label)return;
-  const picker=document.createElement("select");picker.className="agreement-clause-picker";picker.setAttribute("aria-label","Choose a clause for "+topic);
-  const first=document.createElement("option");first.value="";first.textContent="Choose a paragraph template (optional)";picker.append(first);
-  CLAUSE_OPTIONS.forEach((option,index)=>{const el=document.createElement("option");el.value=String(index);el.textContent=option.label;picker.append(el);});
-  const custom=document.createElement("option");custom.value="custom";custom.textContent="Custom — write manually";picker.append(custom);
+  const picker=document.createElement("select");picker.className="agreement-clause-picker";picker.setAttribute("aria-label","Choose a dedicated "+topic+" clause template");
+  const choices=[["standard","Generate dedicated 5-paragraph clause"],["enhanced","Enhanced safeguards — 5 paragraphs"],["performance","Performance and evidence — 5 paragraphs"],["mutual","Mutual cooperation — 5 paragraphs"],["custom","Custom — write manually"]];
+  choices.forEach(([value,text])=>{const option=document.createElement("option");option.value=value;option.textContent=text;picker.append(option);});
   const wrap=document.createElement("span");wrap.className="agreement-clause-picker-wrap";wrap.append(picker);label.insertBefore(wrap,field);
-  picker.addEventListener("change",()=>{if(picker.value==="custom"){field.value="";field.focus();return;}if(picker.value===""){return;}const choice=CLAUSE_OPTIONS[Number(picker.value)];if(!choice)return;field.value=choice.build(topic);field.dispatchEvent(new Event("input",{bubbles:true}));field.focus();});
+  const generate=()=>{if(picker.value==="custom"){field.focus();return;}field.value=buildClause(name,profile(),picker.value);field.dispatchEvent(new Event("input",{bubbles:true}));};
+  picker.addEventListener("change",generate);
+  field.dataset.clauseTemplate=name;
  });
+ if(profileSelect){
+  profileSelect.addEventListener("change",()=>{
+   Object.entries(CLAUSE_FIELDS).forEach(([name])=>{
+    const field=form.elements[name];const picker=field?.closest("label")?.querySelector(".agreement-clause-picker");
+    if(field&&picker&&picker.value&&picker.value!=="custom"){field.value=buildClause(name,profile(),picker.value);field.dispatchEvent(new Event("input",{bubbles:true}));}
+   });
+  });
+ }
 }
 function syncPartyBDetails(){
  const representative=fieldValue("signerB"),role=fieldValue("titleB");if($("#agreement-scope").value==="internal")return;
