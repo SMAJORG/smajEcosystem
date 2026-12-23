@@ -199,55 +199,73 @@ const CLAUSE_TEMPLATES = {
  ]
 };
 const PROFILE_GUIDANCE = {
- investor:"Investor-specific application: distinguish subscribed capital, loan funding, valuation, information and inspection rights, dilution, preference or return terms, reserved matters and exit rights. Do not promise a guaranteed return.",
- cofounder:"Co-founder-specific application: address founder commitment, role, founder vesting, deadlock, reserved decisions, founder departure and continuity of the venture. Do not treat project allocation as issued company equity.",
- developer:"Developer-specific application: define technical scope, repositories, code review, acceptance tests, documentation, secure access, third-party dependencies, maintenance and source-code handover.",
- partner:"Strategic-partner application: define each party's independent business, reciprocal contributions, territory, referrals, exclusivity if any, service levels, customer ownership and non-agency status.",
- advisor:"Advisor-specific application: define advisory scope, meeting cadence, deliverables, conflicts, confidentiality, compensation and whether any option or equity is separately approved and vested.",
- employee:"Employee-specific application: employment status, role, reporting, salary and benefits, working time, leave, workplace policies, statutory rights and lawful termination must be governed by a compliant employment document."
+  investor:"Investor context: clarify the investor's agreed role and do not imply employment, operational control or a guaranteed return.",
+  cofounder:"Co-founder context: apply the provision consistently with the founder's agreed responsibilities, commitment and governance rights.",
+  developer:"Developer context: connect the provision to the technical scope, delivery evidence, code and documentation obligations where relevant.",
+  partner:"Strategic-partner context: preserve each party's independent legal identity and limit obligations to the agreed collaboration.",
+  advisor:"Advisor context: limit obligations and entitlements to the documented advisory scope and separately approved compensation.",
+  employee:"Employee context: apply mandatory employment protections and do not replace statutory rights with this commercial clause."
 };
-function buildClause(name, profile, style) {
- const paragraphs=CLAUSE_TEMPLATES[name];
- if(!paragraphs)return "";
- const p=PARTICIPANT_PROFILES[profile]||PARTICIPANT_PROFILES.partner;
- const guidance=PROFILE_GUIDANCE[profile]||PROFILE_GUIDANCE.partner;
- let items=paragraphs.slice().map(text=>text.replace(/FAMIPAY/g,fieldValue("venture")||"the named venture"));
- if(style==="enhanced"){
-  items[0]+=" The parties shall retain contemporaneous records supporting compliance and shall not rely on an informal representation to vary this clause.";
-  items[4]+=" Any remedy remains subject to applicable law and the express limitations elsewhere in this agreement.";
- }else if(style==="performance"){
-  items[1]+=" The responsible party, evidence, acceptance process and review date shall be recorded in the relevant schedule.";
-  items[3]+=" Missed targets shall be addressed through written notice, a proportionate corrective plan and an agreed review date.";
- }else if(style==="mutual"){
-  items[0]+=" Each party shall provide reasonable cooperation and timely information within its control.";
-  items[3]+=" The parties shall meet promptly and record any agreed adjustment in writing.";
- }
- items[0]+=" "+p.label+" profile: "+guidance;
- items[4]+=" The arrangement shall be applied consistently with the participant's agreed role: "+p.focus+".";
- return items.map((paragraph,index)=>(index+1)+". "+paragraph).join("\n\n");
+function buildClause(name, profile, optionIndex) {
+  const options = CLAUSE_TEMPLATES[name];
+  if (!options || !Number.isInteger(optionIndex) || optionIndex < 0 || optionIndex >= options.length) return "";
+  const guidance = PROFILE_GUIDANCE[profile] || PROFILE_GUIDANCE.partner;
+  const paragraph = options[optionIndex].replace(/FAMIPAY/g, fieldValue("venture") || "the named venture");
+  return paragraph + " " + guidance;
 }
-function installClauseDropdowns(){
- const profileSelect=form.elements.participantProfile;
- const profile=()=>profileSelect?.value||"partner";
- Object.entries(CLAUSE_FIELDS).forEach(([name,topic])=>{
-  const field=form.elements[name];if(!field||field.dataset.clausePicker==="ready")return;field.dataset.clausePicker="ready";
-  const label=field.closest("label");if(!label)return;
-  const picker=document.createElement("select");picker.className="agreement-clause-picker";picker.setAttribute("aria-label","Choose a dedicated "+topic+" clause template");
-  const choices=[["standard","Generate dedicated 5-paragraph clause"],["enhanced","Enhanced safeguards — 5 paragraphs"],["performance","Performance and evidence — 5 paragraphs"],["mutual","Mutual cooperation — 5 paragraphs"],["custom","Custom — write manually"]];
-  choices.forEach(([value,text])=>{const option=document.createElement("option");option.value=value;option.textContent=text;picker.append(option);});
-  const wrap=document.createElement("span");wrap.className="agreement-clause-picker-wrap";wrap.append(picker);label.insertBefore(wrap,field);
-  const generate=()=>{if(picker.value==="custom"){field.focus();return;}field.value=buildClause(name,profile(),picker.value);field.dispatchEvent(new Event("input",{bubbles:true}));};
-  picker.addEventListener("change",generate);
-  field.dataset.clauseTemplate=name;
- });
- if(profileSelect){
-  profileSelect.addEventListener("change",()=>{
-   Object.entries(CLAUSE_FIELDS).forEach(([name])=>{
-    const field=form.elements[name];const picker=field?.closest("label")?.querySelector(".agreement-clause-picker");
-    if(field&&picker&&picker.value&&picker.value!=="custom"){field.value=buildClause(name,profile(),picker.value);field.dispatchEvent(new Event("input",{bubbles:true}));}
-   });
+function installClauseDropdowns() {
+  const profileSelect = form.elements.participantProfile;
+  const profile = () => profileSelect?.value || "partner";
+  Object.entries(CLAUSE_FIELDS).forEach(([name, topic]) => {
+    const field = form.elements[name];
+    if (!field || field.dataset.clausePicker === "ready") return;
+    field.dataset.clausePicker = "ready";
+    const label = field.closest("label");
+    if (!label) return;
+    const picker = document.createElement("select");
+    picker.className = "agreement-clause-picker";
+    picker.setAttribute("aria-label", "Choose one of five " + topic + " paragraph options");
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Select a " + topic.toLowerCase() + " option";
+    placeholder.selected = true;
+    picker.append(placeholder);
+    CLAUSE_TEMPLATES[name].forEach((paragraph, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      const summary = paragraph.split(/[.!?](?:\\s|$)/)[0].trim();
+      option.textContent = "Option " + (index + 1) + " — " + (summary.length > 76 ? summary.slice(0, 73) + "…" : summary);
+      picker.append(option);
+    });
+    const custom = document.createElement("option");
+    custom.value = "custom";
+    custom.textContent = "Write my own paragraph";
+    picker.append(custom);
+    const wrap = document.createElement("span");
+    wrap.className = "agreement-clause-picker-wrap";
+    wrap.append(picker);
+    label.insertBefore(wrap, field);
+    const generate = () => {
+      if (picker.value === "custom") { field.value = ""; field.focus(); return; }
+      if (picker.value === "") return;
+      field.value = buildClause(name, profile(), Number(picker.value));
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    picker.addEventListener("change", generate);
+    field.dataset.clauseTemplate = name;
   });
- }
+  if (profileSelect) {
+    profileSelect.addEventListener("change", () => {
+      Object.entries(CLAUSE_FIELDS).forEach(([name]) => {
+        const field = form.elements[name];
+        const picker = field?.closest("label")?.querySelector(".agreement-clause-picker");
+        if (field && picker && picker.value !== "" && picker.value !== "custom") {
+          field.value = buildClause(name, profile(), Number(picker.value));
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+    });
+  }
 }
 function syncPartyBDetails(){
  const representative=fieldValue("signerB"),role=fieldValue("titleB");if($("#agreement-scope").value==="internal")return;
