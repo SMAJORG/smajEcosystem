@@ -36,7 +36,7 @@ function populateCountries() {
   COUNTRY_LIST.forEach(country => { const option = document.createElement("option"); option.value = country; option.textContent = country; select.append(option); });
 }
 const CLAUSE_FIELDS = {
- profit:"Profit distribution", revenue:"Revenue share", vesting:"Vesting and milestones", contributions:"Capital, funding and contributions",
+ companyShares:"Company share allocation", projectAllocation:"Project-level allocation", profit:"Profit distribution", revenue:"Revenue share", vesting:"Vesting and milestones", contributions:"Capital, funding and contributions",
  smajDuties:"SMAJ responsibilities", partyBDuties:"Party B responsibilities and deliverables", authority:"Governance and decision-making authority", ip:"Intellectual property ownership and licences", confidentiality:"Confidentiality, data and security", special:"Special conditions",
  exit:"Termination and exit conditions", exitConsequences:"Exit consequences and handover", courts:"Court jurisdiction and venue", lawNotes:"Governing law notes",
  scheduleA:"Schedule A — ownership and participation", scheduleB:"Schedule B — contributions and budget", scheduleC:"Schedule C — background IP and licences", scheduleD:"Schedule D — reserved matters and authority", scheduleE:"Schedule E — company records and resolutions"
@@ -197,7 +197,7 @@ function buildClause(name, profile, style) {
  if(!paragraphs)return "";
  const p=PARTICIPANT_PROFILES[profile]||PARTICIPANT_PROFILES.partner;
  const guidance=PROFILE_GUIDANCE[profile]||PROFILE_GUIDANCE.partner;
- let items=paragraphs.slice();
+ let items=paragraphs.slice().map(text=>text.replace(/FAMIPAY/g,fieldValue("venture")||"the named venture"));
  if(style==="enhanced"){
   items[0]+=" The parties shall retain contemporaneous records supporting compliance and shall not rely on an informal representation to vary this clause.";
   items[4]+=" Any remedy remains subject to applicable law and the express limitations elsewhere in this agreement.";
