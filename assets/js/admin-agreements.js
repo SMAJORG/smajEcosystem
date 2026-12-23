@@ -50,6 +50,20 @@ const PARTICIPANT_PROFILES = {
  employee:{label:"Employee",focus:"the defined role, supervision, employment compensation, workplace obligations and mandatory employment protections"}
 };
 const CLAUSE_TEMPLATES = {
+ companyShares:[
+  "This clause applies only if a named incorporated company is issuing or transferring shares. It shall identify the exact legal issuer, jurisdiction, registration number, share class, number of shares and the person subscribing for or receiving them.",
+  "The parties shall state the subscription price or transfer consideration, payment date, valuation basis and resulting ownership percentage, including whether the percentage is calculated on an issued-share or fully diluted basis.",
+  "The rights attached to the shares, including voting, dividends, information, transfer restrictions, pre-emption, tag-along, drag-along and class rights, shall be set out in the company's constitutional documents and applicable shareholders' agreement.",
+  "Any issue or transfer is conditional on required board and shareholder approvals, compliance with pre-emption rights, execution of subscription or transfer documents, payment of consideration and updating statutory registers and filings.",
+  "A project allocation, revenue share or profit distribution is not a company share. No company ownership arises unless the issuer validly issues or transfers shares and completes all required legal and corporate steps."
+ ],
+ projectAllocation:[
+  "This clause records contractual participation in the named project or venture and does not, by itself, issue shares in SMAJ ECOSYSTEM LTD or any other incorporated company.",
+  "The parties shall identify the project, allocation pool, each participant's percentage and the exact benefit to which the percentage applies, such as project governance, defined proceeds or another contractual entitlement.",
+  "The allocation table shall identify any reserve pool, unallocated portion, future contributor pool, vesting conditions and the method for approving changes. All percentages and their calculation basis must be stated clearly.",
+  "Project allocation does not automatically confer shareholder voting rights, rights over parent-company assets, dividends from another legal entity or authority to bind SMAJ or the venture.",
+  "Any transfer, dilution, forfeiture, buyback, departure treatment or change to the project allocation shall follow the written terms in this agreement and its schedules, subject to applicable law."
+ ],
  profit:[
   "The parties shall calculate distributable profit from FAMIPAY or the named venture's recognised income for the relevant accounting period, less legitimate, documented and properly attributable operating costs. Revenue, accounting profit, cash available and distributable profit are not interchangeable.",
   "Before any distribution, the venture shall account for payment-provider and banking charges, refunds, chargebacks, taxes, payroll and contractor costs, hosting, licences, customer support, compliance, marketing and other approved operating expenses. Related-party payments and exceptional expenses must be recorded and treated consistently.",
@@ -400,7 +414,7 @@ async function generatePDF(){
 
     addHeader("02 / Allocation","Share & financial allocation","Percentages and commercial arrangements recorded by the parties");
     heading("Allocation");line("SMAJ allocation",data.smajShare+"%");line("Party B allocation",data.partyBShare+"%");line("Other / reserve",data.otherShare+"%");line("Total allocation",total.toFixed(2)+"%");
-    paragraph("Profit distribution",data.profit);paragraph("Revenue share",data.revenue);paragraph("Vesting / milestones",data.vesting);paragraph("Capital, funding & contributions",data.contributions);
+    paragraph("Company share allocation",data.companyShares);paragraph("Project-level allocation",data.projectAllocation);paragraph("Profit distribution",data.profit);paragraph("Revenue share",data.revenue);paragraph("Vesting / milestones",data.vesting);paragraph("Capital, funding & contributions",data.contributions);
 
     addHeader("03 / Governance","Responsibilities, control & IP","Operational duties, reserved matters and intellectual property");
     paragraph("SMAJ responsibilities",data.smajDuties);paragraph("Party B / leadership responsibilities",data.partyBDuties);paragraph("Management & decision-making authority",data.authority);paragraph("Intellectual property ownership",data.ip);paragraph("Confidentiality, data & security",data.confidentiality);paragraph("Special conditions",data.special);
