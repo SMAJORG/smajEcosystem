@@ -233,7 +233,7 @@ function installClauseDropdowns() {
     CLAUSE_TEMPLATES[name].forEach((paragraph, index) => {
       const option = document.createElement("option");
       option.value = String(index);
-      const summary = paragraph.split(/[.!?](?:\\s|$)/)[0].trim();
+      const summary = paragraph.split(/[.!?](?:\s|$)/)[0].trim();
       option.textContent = "Option " + (index + 1) + " — " + (summary.length > 76 ? summary.slice(0, 73) + "…" : summary);
       picker.append(option);
     });
